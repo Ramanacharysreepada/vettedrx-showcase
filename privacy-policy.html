@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy Policy — VettedRx</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+  :root {
+    --brand: #1d4ed8;
+    --brand-dark: #1e3a8a;
+    --accent: #06b6d4;
+    --surface: #0f172a;
+    --surface-2: #1e293b;
+    --surface-3: #0d2137;
+    --border: #1e3a5f;
+    --text-1: #f1f5f9;
+    --text-2: #94a3b8;
+    --text-3: #475569;
+    --green: #34d399;
+    --yellow: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--surface); color: var(--text-1); line-height: 1.7; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,23,42,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 800; color: #fff; }
+  .nav-logo span { color: var(--accent); }
+  .nav-badge { font-size: 11px; background: var(--brand); color: #fff; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0d2137 0%, #0f172a 50%, #0d1f3c 100%);
+    padding: 80px 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(29,78,216,0.15); border: 1px solid rgba(29,78,216,0.3);
+    color: #60a5fa; font-size: 12px; font-weight: 600;
+    padding: 6px 16px; border-radius: 20px; margin-bottom: 24px;
+  }
+  .hero h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 42px; font-weight: 800; margin-bottom: 16px; }
+  .hero p { font-size: 16px; color: var(--text-2); max-width: 600px; margin: 0 auto 24px; }
+  .hero-meta { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+  .hero-meta span { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; }
+
+  /* COMPLIANCE BADGES */
+  .compliance-bar {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
+  }
+  .comp-badge {
+    display: flex; align-items: center; gap-8px;
+    background: var(--surface-3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 16px;
+    font-size: 12px; font-weight: 600; color: var(--green);
+    gap: 8px;
+  }
+
+  /* LAYOUT */
+  .container { max-width: 900px; margin: 0 auto; padding: 60px 40px; }
+
+  /* TOC */
+  .toc {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-bottom: 48px;
+  }
+  .toc-title { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+  .toc-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toc-list a { font-size: 13px; color: #60a5fa; text-decoration: none; display: flex; align-items: center; gap: 6px; }
+  .toc-list a:hover { color: var(--accent); }
+
+  /* SECTIONS */
+  .section { margin-bottom: 56px; scroll-margin-top: 80px; }
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .section-icon { width: 44px; height: 44px; background: rgba(29,78,216,0.15); border: 1px solid rgba(29,78,216,0.3); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .section-num { font-size: 11px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .section-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 700; color: #fff; }
+  p { font-size: 14px; color: var(--text-2); margin-bottom: 14px; }
+  ul { padding-left: 20px; margin-bottom: 14px; }
+  li { font-size: 14px; color: var(--text-2); margin-bottom: 8px; }
+
+  /* INFO CARDS */
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 20px 0; }
+  .info-card { background: var(--surface-3); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .info-card-icon { font-size: 24px; margin-bottom: 8px; }
+  .info-card-title { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .info-card-desc { font-size: 11px; color: var(--text-2); line-height: 1.5; }
+
+  /* RIGHTS TABLE */
+  .rights-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+  .rights-table th { background: var(--brand-dark); color: #fff; padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .rights-table td { padding: 12px 16px; font-size: 13px; color: var(--text-2); border-bottom: 1px solid var(--border); }
+  .rights-table tr:hover td { background: var(--surface-3); }
+  .badge-green { background: rgba(52,211,153,0.15); color: var(--green); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: rgba(96,165,250,0.15); color: #60a5fa; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+
+  /* HIGHLIGHT BOX */
+  .highlight { background: rgba(29,78,216,0.1); border: 1px solid rgba(29,78,216,0.3); border-radius: 10px; padding: 20px; margin: 20px 0; }
+  .highlight-title { font-size: 13px; font-weight: 700; color: #60a5fa; margin-bottom: 10px; }
+  .warning { background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); border-radius: 10px; padding: 20px; margin: 20px 0; }
+  .warning-title { font-size: 13px; font-weight: 700; color: var(--yellow); margin-bottom: 10px; }
+
+  /* CONTACT */
+  .contact-card { background: linear-gradient(135deg, #0d2137, #1e3a8a); border: 1px solid var(--border); border-radius: 16px; padding: 32px; text-align: center; margin-top: 48px; }
+  .contact-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .contact-card p { color: var(--text-2); margin-bottom: 20px; }
+  .contact-links { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .contact-link { background: var(--brand); color: #fff; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; }
+
+  /* FOOTER */
+  footer { background: var(--surface-2); border-top: 1px solid var(--border); padding: 32px 40px; text-align: center; }
+  footer p { font-size: 12px; color: var(--text-3); }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 28px; }
+    .container { padding: 40px 20px; }
+    .toc-list { grid-template-columns: 1fr; }
+    nav { padding: 16px 20px; }
+    .compliance-bar { padding: 16px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Vetted<span>Rx</span></div>
+  <span class="nav-badge">Privacy Policy</span>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">&#128274; Legal Document</div>
+  <h1>Privacy Policy</h1>
+  <p>Your privacy is fundamental to everything we do at VettedRx. This policy explains how we collect, use, and protect your personal data.</p>
+  <div class="hero-meta">
+    <span>&#128197; Effective: July 1, 2026</span>
+    <span>&#128196; Version: 2.0</span>
+    <span>&#127758; Applicable: India, UAE, Saudi Arabia, Europe</span>
+  </div>
+</div>
+
+<div class="compliance-bar">
+  <div class="comp-badge">&#9989; DPDP Act 2023 (India)</div>
+  <div class="comp-badge">&#9989; GDPR (European Union)</div>
+  <div class="comp-badge">&#9989; PDPL (Saudi Arabia)</div>
+  <div class="comp-badge">&#9989; UAE Data Protection Law</div>
+  <div class="comp-badge">&#9989; Qatar PDPPL</div>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <div class="toc-title">&#128196; Table of Contents</div>
+    <ul class="toc-list">
+      <li><a href="#section1">1. Who We Are</a></li>
+      <li><a href="#section2">2. Data We Collect</a></li>
+      <li><a href="#section3">3. How We Use Your Data</a></li>
+      <li><a href="#section4">4. Interview Recording Policy</a></li>
+      <li><a href="#section5">5. Data Retention</a></li>
+      <li><a href="#section6">6. Your Rights</a></li>
+      <li><a href="#section7">7. Data Security</a></li>
+      <li><a href="#section8">8. International Transfers</a></li>
+      <li><a href="#section9">9. Cookies</a></li>
+      <li><a href="#section10">10. Contact Us</a></li>
+    </ul>
+  </div>
+
+  <!-- SECTION 1 -->
+  <div class="section" id="section1">
+    <div class="section-header">
+      <div class="section-icon">&#127968;</div>
+      <div>
+        <div class="section-num">Section 01</div>
+        <div class="section-title">Who We Are</div>
+      </div>
+    </div>
+    <p>VettedRx is an AI-powered healthcare recruitment platform operated by VettedRx Technologies, headquartered in Hyderabad, India. We specialize in connecting healthcare RCM and Medical Coding professionals with leading employers.</p>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-icon">&#127968;</div>
+        <div class="info-card-title">Company</div>
+        <div class="info-card-desc">VettedRx Technologies, Hyderabad, Telangana, India</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#9993;</div>
+        <div class="info-card-title">Data Controller</div>
+        <div class="info-card-desc">privacy@vettedrx.online</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#127758;</div>
+        <div class="info-card-title">Operations</div>
+        <div class="info-card-desc">India, UAE, Saudi Arabia, Qatar, Europe</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#128222;</div>
+        <div class="info-card-title">DPO Contact</div>
+        <div class="info-card-desc">+91 7997038355</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section" id="section2">
+    <div class="section-header">
+      <div class="section-icon">&#128203;</div>
+      <div>
+        <div class="section-num">Section 02</div>
+        <div class="section-title">Data We Collect</div>
+      </div>
+    </div>
+    <p>We collect only the minimum data necessary to provide our recruitment services. Here is a complete breakdown of what we collect and why:</p>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-icon">&#128100;</div>
+        <div class="info-card-title">Identity Data</div>
+        <div class="info-card-desc">Name, email, phone number, professional qualifications, work experience</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#127909;</div>
+        <div class="info-card-title">Interview Data</div>
+        <div class="info-card-desc">Video recording, audio, transcript, AI performance scores, proctoring metrics</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#128187;</div>
+        <div class="info-card-title">Technical Data</div>
+        <div class="info-card-desc">IP address (hashed), browser type, device info, session timestamps</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#128203;</div>
+        <div class="info-card-title">Consent Records</div>
+        <div class="info-card-desc">Consent ID, timestamp, version accepted, withdrawal records</div>
+      </div>
+    </div>
+    <div class="highlight">
+      <div class="highlight-title">&#128274; What We Never Collect</div>
+      <ul>
+        <li>Biometric data (fingerprints, facial recognition for ID)</li>
+        <li>Financial information (bank details, salary history without consent)</li>
+        <li>Religious, political, or personal beliefs</li>
+        <li>Health or medical records</li>
+        <li>Social media passwords or private profiles</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section" id="section3">
+    <div class="section-header">
+      <div class="section-icon">&#127919;</div>
+      <div>
+        <div class="section-num">Section 03</div>
+        <div class="section-title">How We Use Your Data</div>
+      </div>
+    </div>
+    <table class="rights-table">
+      <thead>
+        <tr><th>Purpose</th><th>Legal Basis</th><th>Who Sees It</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Conducting AI interview and evaluation</td><td><span class="badge-blue">Consent</span></td><td>HR Personnel only</td></tr>
+        <tr><td>Generating candidate performance report</td><td><span class="badge-blue">Consent</span></td><td>Hiring company HR</td></tr>
+        <tr><td>Matching candidates to job positions</td><td><span class="badge-green">Legitimate Interest</span></td><td>VettedRx internal</td></tr>
+        <tr><td>Sending interview invitations and results</td><td><span class="badge-blue">Consent</span></td><td>Candidate only</td></tr>
+        <tr><td>Platform security and fraud prevention</td><td><span class="badge-green">Legitimate Interest</span></td><td>Security team</td></tr>
+        <tr><td>Compliance and legal obligations</td><td><span class="badge-green">Legal Obligation</span></td><td>Legal team</td></tr>
+      </tbody>
+    </table>
+    <div class="warning">
+      <div class="warning-title">&#9888; We Never Do This</div>
+      <ul>
+        <li>We never sell your personal data to third parties</li>
+        <li>We never use your data for advertising purposes</li>
+        <li>We never share your interview video without your consent</li>
+        <li>We never use AI to make final hiring decisions — humans always decide</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section" id="section4">
+    <div class="section-header">
+      <div class="section-icon">&#127909;</div>
+      <div>
+        <div class="section-num">Section 04</div>
+        <div class="section-title">Interview Recording Policy</div>
+      </div>
+    </div>
+    <p>VettedRx uses AI-conducted video interviews as part of our recruitment process. This section explains exactly how your interview recording is handled.</p>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-icon">&#9989;</div>
+        <div class="info-card-title">Explicit Consent Required</div>
+        <div class="info-card-desc">Recording only begins after you provide explicit written consent through our consent form</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#128274;</div>
+        <div class="info-card-title">Access Restricted</div>
+        <div class="info-card-desc">Only authorized HR personnel of the hiring company can access your interview recording</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#9203;</div>
+        <div class="info-card-title">30-Day Deletion</div>
+        <div class="info-card-desc">All interview recordings are automatically and permanently deleted after 30 days</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#128737;</div>
+        <div class="info-card-title">Unlisted Storage</div>
+        <div class="info-card-desc">Videos stored as YouTube Unlisted — invisible to public search, accessible only via direct link</div>
+      </div>
+    </div>
+    <div class="highlight">
+      <div class="highlight-title">&#127775; AI Analysis Transparency</div>
+      <p style="color:#94a3b8;font-size:13px;">Our AI system analyzes your interview responses to generate a performance score. The AI evaluates: subject knowledge, communication skills, language fluency, confidence, answer relevance, problem-solving ability, professionalism, and enthusiasm. These scores assist HR in their evaluation — final hiring decisions are always made by qualified human HR professionals.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section" id="section5">
+    <div class="section-header">
+      <div class="section-icon">&#128197;</div>
+      <div>
+        <div class="section-num">Section 05</div>
+        <div class="section-title">Data Retention</div>
+      </div>
+    </div>
+    <table class="rights-table">
+      <thead>
+        <tr><th>Data Type</th><th>Retention Period</th><th>Deletion Method</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Interview Video Recording</td><td>30 days from interview date</td><td>Automatic deletion from YouTube</td></tr>
+        <tr><td>Interview Transcript</td><td>90 days</td><td>Automated system deletion</td></tr>
+        <tr><td>Performance Scores</td><td>6 months</td><td>Database purge</td></tr>
+        <tr><td>Consent Records</td><td>3 years (legal requirement)</td><td>Secure archival then deletion</td></tr>
+        <tr><td>Account Information</td><td>Until account deletion</td><td>On request within 30 days</td></tr>
+        <tr><td>Application Data</td><td>1 year from last activity</td><td>Automated purge</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="section" id="section6">
+    <div class="section-header">
+      <div class="section-icon">&#9878;</div>
+      <div>
+        <div class="section-num">Section 06</div>
+        <div class="section-title">Your Rights</div>
+      </div>
+    </div>
+    <p>Under DPDP Act 2023, GDPR, and other applicable laws, you have the following rights regarding your personal data:</p>
+    <table class="rights-table">
+      <thead>
+        <tr><th>Right</th><th>What It Means</th><th>How to Exercise</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="badge-green">Access</span></td><td>Request a copy of all data we hold about you</td><td>Email privacy@vettedrx.online</td></tr>
+        <tr><td><span class="badge-green">Correction</span></td><td>Request correction of inaccurate personal data</td><td>Email or account settings</td></tr>
+        <tr><td><span class="badge-green">Deletion</span></td><td>Request deletion of your data (Right to be Forgotten)</td><td>Email within 30 days response</td></tr>
+        <tr><td><span class="badge-green">Portability</span></td><td>Receive your data in a machine-readable format</td><td>Email privacy@vettedrx.online</td></tr>
+        <tr><td><span class="badge-green">Withdraw Consent</span></td><td>Withdraw consent for recording at any time</td><td>Email or in-platform settings</td></tr>
+        <tr><td><span class="badge-green">Object</span></td><td>Object to automated decision-making</td><td>Email privacy@vettedrx.online</td></tr>
+        <tr><td><span class="badge-green">Grievance</span></td><td>File a complaint with Data Protection Board (India)</td><td>dpboard.gov.in</td></tr>
+      </tbody>
+    </table>
+    <div class="highlight">
+      <div class="highlight-title">&#128338; Response Timeline</div>
+      <p style="color:#94a3b8;font-size:13px;">We respond to all data rights requests within <strong style="color:#60a5fa;">30 days</strong> as required by DPDP Act 2023. For urgent requests (e.g., interview video deletion), we aim to respond within <strong style="color:#60a5fa;">48 hours</strong>.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 7 -->
+  <div class="section" id="section7">
+    <div class="section-header">
+      <div class="section-icon">&#128737;</div>
+      <div>
+        <div class="section-num">Section 07</div>
+        <div class="section-title">Data Security</div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-icon">&#128272;</div>
+        <div class="info-card-title">Encryption</div>
+        <div class="info-card-desc">All data encrypted in transit (TLS 1.3) and at rest (AES-256)</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#127959;</div>
+        <div class="info-card-title">Infrastructure</div>
+        <div class="info-card-desc">Hosted on DigitalOcean with enterprise-grade security and monitoring</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#128065;</div>
+        <div class="info-card-title">Access Control</div>
+        <div class="info-card-desc">Role-based access — only authorized HR can view candidate data</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-icon">&#128202;</div>
+        <div class="info-card-title">Audit Logs</div>
+        <div class="info-card-desc">All data access logged and monitored for unauthorized activity</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 8 -->
+  <div class="section" id="section8">
+    <div class="section-header">
+      <div class="section-icon">&#127758;</div>
+      <div>
+        <div class="section-num">Section 08</div>
+        <div class="section-title">International Data Transfers</div>
+      </div>
+    </div>
+    <p>VettedRx operates globally. When your data is transferred internationally, we ensure appropriate safeguards are in place:</p>
+    <table class="rights-table">
+      <thead>
+        <tr><th>Region</th><th>Applicable Law</th><th>Safeguard</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>India</td><td>DPDP Act 2023</td><td>Data localization compliant</td></tr>
+        <tr><td>European Union</td><td>GDPR</td><td>Standard Contractual Clauses (SCCs)</td></tr>
+        <tr><td>Saudi Arabia</td><td>PDPL 2021</td><td>Adequacy assessment compliant</td></tr>
+        <tr><td>UAE</td><td>PDPL 2021</td><td>Data Processing Agreement</td></tr>
+        <tr><td>Qatar</td><td>PDPPL 2016</td><td>Contractual safeguards</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION 9 -->
+  <div class="section" id="section9">
+    <div class="section-header">
+      <div class="section-icon">&#127850;</div>
+      <div>
+        <div class="section-num">Section 09</div>
+        <div class="section-title">Cookies Policy</div>
+      </div>
+    </div>
+    <p>VettedRx uses minimal, essential cookies only. We do not use advertising or tracking cookies.</p>
+    <table class="rights-table">
+      <thead>
+        <tr><th>Cookie Type</th><th>Purpose</th><th>Duration</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Session Cookie</td><td>Maintain your login session securely</td><td>Session only</td></tr>
+        <tr><td>Consent Cookie</td><td>Remember your interview recording consent</td><td>30 days</td></tr>
+        <tr><td>Preference Cookie</td><td>Remember your language and display preferences</td><td>1 year</td></tr>
+      </tbody>
+    </table>
+    <div class="highlight">
+      <div class="highlight-title">&#9989; No Advertising Cookies</div>
+      <p style="color:#94a3b8;font-size:13px;">VettedRx does not use Google Analytics, Facebook Pixel, or any advertising tracking cookies. Your browsing behavior on our platform is never tracked for advertising purposes.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 10 -->
+  <div class="section" id="section10">
+    <div class="section-header">
+      <div class="section-icon">&#9993;</div>
+      <div>
+        <div class="section-num">Section 10</div>
+        <div class="section-title">Contact Us</div>
+      </div>
+    </div>
+    <p>For any privacy-related concerns, data requests, or questions about this policy, please contact our Data Protection Officer:</p>
+    <div class="contact-card">
+      <h3>&#128274; Data Protection Officer</h3>
+      <p>We are committed to resolving all privacy concerns promptly and transparently.</p>
+      <div class="contact-links">
+        <a href="mailto:privacy@vettedrx.online" class="contact-link">&#9993; privacy@vettedrx.online</a>
+        <a href="/data-rights.html" class="contact-link">&#9878; Exercise Your Rights</a>
+        <a href="https://wa.me/917997038355" class="contact-link">&#128222; WhatsApp: 7997038355</a>
+        <a href="/" class="contact-link">&#127968; vettedrx.online</a>
+      </div>
+      <p style="margin-top:16px;font-size:12px;color:#475569;">Response time: Within 30 days (DPDP) | Urgent requests: Within 48 hours</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>&#169; 2026 VettedRx Technologies, Hyderabad, India. All rights reserved.</p>
+  <p style="margin-top:8px;">This Privacy Policy was last updated on July 1, 2026. We will notify you of significant changes via email.</p>
+  <p style="margin-top:8px;">
+    <a href="/" style="color:#60a5fa;text-decoration:none;">Home</a> &nbsp;|&nbsp;
+    <a href="/ai-interview.html" style="color:#60a5fa;text-decoration:none;">AI Interview</a> &nbsp;|&nbsp;
+    <a href="mailto:privacy@vettedrx.online" style="color:#60a5fa;text-decoration:none;">Contact DPO</a>
+  </p>
+</footer>
+
+</body>
+</html>

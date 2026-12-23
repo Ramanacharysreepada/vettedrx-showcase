@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VettedRx — Job Seeker Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<!-- Supabase JS SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --navy:#0B1929;
+    --navy-card:#0F2236;
+    --navy-border:#1A3352;
+    --navy-sidebar:#091522;
+    --teal:#00C9B8;
+    --teal-dim:#008F83;
+    --teal-tint:rgba(0,201,184,0.1);
+    --teal-glow:rgba(0,201,184,0.18);
+    --amber:#F2B84B;
+    --amber-tint:rgba(242,184,75,0.12);
+    --coral:#E8624A;
+    --coral-tint:rgba(232,98,74,0.12);
+    --green:#2ECC9A;
+    --green-tint:rgba(46,204,154,0.12);
+    --purple:#7B68EE;
+    --purple-tint:rgba(123,104,238,0.12);
+    --sky:#4DA6FF;
+    --sky-tint:rgba(77,166,255,0.12);
+    --text:#E8F0FE;
+    --text-muted:#8BA7C7;
+    --text-dim:#5A7A9A;
+    --input-bg:#0D2035;
+    --input-border:#1E3D5C;
+    --input-focus:var(--teal);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--navy);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;}
+
+  .shell{display:grid;grid-template-columns:300px 1fr;min-height:100vh;}
+
+  .sidebar{background:var(--navy-sidebar);border-right:1px solid var(--navy-border);padding:24px 16px 40px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--navy-border) transparent;}
+  .sidebar::-webkit-scrollbar{width:4px;}
+  .sidebar::-webkit-scrollbar-thumb{background:var(--navy-border);border-radius:4px;}
+
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:4px;padding:0 4px;}
+  .brand-name{font-size:20px;font-weight:700;color:#fff;letter-spacing:-0.3px;}
+  .brand-name span{color:var(--teal);}
+  .brand-tag{font-size:11.5px;color:var(--text-dim);padding:0 4px;margin-bottom:20px;line-height:1.5;}
+
+  .cat-group{margin-bottom:4px;margin-top:14px;}
+  .cat-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:var(--text-dim);font-weight:600;padding:0 8px 6px;display:flex;align-items:center;gap:6px;}
+  .cat-label .cat-dot{width:6px;height:6px;border-radius:50%;flex:none;}
+  .cat-label .cat-count{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;background:var(--navy-border);color:var(--text-dim);padding:1px 5px;border-radius:4px;}
+
+  .job-list{list-style:none;display:flex;flex-direction:column;gap:2px;}
+  .job-btn{width:100%;text-align:left;background:transparent;border:1px solid transparent;color:var(--text-muted);padding:8px 10px;border-radius:7px;cursor:pointer;font-family:'Inter',sans-serif;font-size:13px;line-height:1.35;display:flex;gap:8px;align-items:flex-start;transition:all .15s ease;}
+  .job-btn:hover{background:rgba(255,255,255,0.05);color:var(--text);}
+  .job-btn.active{background:var(--teal-tint);border-color:rgba(0,201,184,0.3);color:#fff;}
+  .job-btn .num{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);margin-top:2px;flex:none;width:16px;}
+  .job-btn.active .num{color:var(--teal);}
+  .job-btn .code{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--teal);display:block;margin-top:2px;opacity:.8;}
+  .job-btn.active .code{opacity:1;}
+
+  main{padding:36px 48px 80px;max-width:780px;}
+  .top-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px;flex-wrap:wrap;gap:8px;}
+  .top-row h1{font-size:24px;font-weight:700;letter-spacing:-0.3px;color:#fff;}
+  .progress-pill{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--teal);background:var(--teal-tint);border:1px solid rgba(0,201,184,0.25);padding:5px 12px;border-radius:999px;}
+
+  .seal-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:16px;margin-bottom:28px;position:relative;overflow:hidden;}
+  .seal-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),transparent);}
+  .seal-icon{flex:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+
+  .body-chip{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;letter-spacing:0.2px;}
+  .chip-aapc{background:var(--teal-tint);color:var(--teal);border:1px solid rgba(0,201,184,0.2);}
+  .chip-ahima{background:var(--amber-tint);color:var(--amber);border:1px solid rgba(242,184,75,0.2);}
+  .chip-nha{background:var(--coral-tint);color:var(--coral);border:1px solid rgba(232,98,74,0.2);}
+  .chip-pmi{background:var(--purple-tint);color:var(--purple);border:1px solid rgba(123,104,238,0.2);}
+  .chip-rcm{background:var(--sky-tint);color:var(--sky);border:1px solid rgba(77,166,255,0.2);}
+
+  .section{margin-bottom:28px;}
+  .section-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--teal);font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:10px;}
+  .section-title::after{content:"";flex:1;height:1px;background:var(--navy-border);}
+  .section-sub{font-size:12px;color:var(--text-muted);margin-bottom:16px;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;}
+  @media(max-width:600px){.grid2{grid-template-columns:1fr;}}
+
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+  .field label{font-size:13px;font-weight:600;color:var(--text);}
+  .field .req{color:var(--coral);margin-left:2px;}
+  .field .hint{font-size:11.5px;color:var(--text-muted);}
+
+  input[type=text],input[type=email],input[type=tel],input[type=url],input[type=number],select,textarea{font-family:'Inter',sans-serif;font-size:14px;padding:10px 12px;border:1px solid var(--input-border);border-radius:8px;background:var(--input-bg);color:var(--text);width:100%;transition:border-color .15s,box-shadow .15s;}
+  input::placeholder,textarea::placeholder{color:var(--text-dim);}
+  textarea{resize:vertical;min-height:64px;}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,201,184,0.12);}
+
+  .radio-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .radio-pill{border:1px solid var(--input-border);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;background:var(--input-bg);color:var(--text-muted);display:flex;align-items:center;gap:6px;transition:all .15s;}
+  .radio-pill:has(input:checked){border-color:var(--teal);color:var(--teal);background:var(--teal-tint);}
+  .radio-pill input{accent-color:var(--teal);}
+
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip-check{border:1px solid var(--input-border);border-radius:7px;padding:6px 11px;font-size:13px;cursor:pointer;background:var(--input-bg);color:var(--text-muted);display:flex;align-items:center;gap:6px;transition:all .15s;}
+  .chip-check:has(input:checked){border-color:var(--teal);color:var(--teal);background:var(--teal-tint);}
+  .chip-check input{accent-color:var(--teal);}
+
+  .resume-box{border:1.5px dashed rgba(0,201,184,0.4);background:var(--teal-tint);border-radius:10px;padding:18px;}
+  .resume-box .field label{color:var(--teal);}
+  .resume-box input[type=file]{background:var(--input-bg);border:1px solid var(--teal);border-radius:7px;padding:9px;font-size:13px;width:100%;color:var(--text);}
+  .resume-flow{font-size:12px;color:var(--text-muted);background:var(--navy-card);border:1px solid var(--navy-border);border-radius:7px;padding:10px 12px;margin-top:10px;line-height:1.6;}
+  .resume-flow b{color:var(--text);}
+
+  .extra-cert-row{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;margin-bottom:10px;}
+  @media(max-width:600px){.extra-cert-row{grid-template-columns:1fr;}}
+  .remove-cert{background:none;border:none;color:var(--coral);cursor:pointer;font-size:13px;font-weight:600;align-self:center;}
+  .add-cert-btn{background:transparent;border:1px solid var(--teal);color:var(--teal);border-radius:7px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;}
+  .add-cert-btn:hover{background:var(--teal-tint);}
+
+  .submit-row{display:flex;align-items:center;gap:16px;margin-top:8px;flex-wrap:wrap;}
+  .submit-btn{background:var(--teal);color:#001A18;border:none;border-radius:8px;padding:13px 28px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;letter-spacing:-0.2px;transition:background .15s,transform .1s;display:flex;align-items:center;gap:8px;}
+  .submit-btn:hover:not(:disabled){background:#00B0A2;transform:translateY(-1px);}
+  .submit-btn:active{transform:translateY(0);}
+  .submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+
+  /* Spinner */
+  .spinner{width:16px;height:16px;border:2px solid rgba(0,26,24,0.3);border-top-color:#001A18;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+  .submit-btn.loading .spinner{display:block;}
+  .submit-btn.loading .btn-text::after{content:" Submitting…";}
+  .submit-btn.loading .btn-arrow{display:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .success-banner{display:none;background:var(--green-tint);border:1px solid var(--green);color:var(--green);border-radius:8px;padding:14px 16px;font-size:14px;font-weight:500;margin-top:18px;line-height:1.6;}
+  .error-banner{display:none;background:var(--coral-tint);border:1px solid var(--coral);color:var(--coral);border-radius:8px;padding:14px 16px;font-size:14px;font-weight:500;margin-top:18px;line-height:1.6;}
+
+  /* Upload progress */
+  .upload-progress{display:none;margin-top:8px;}
+  .upload-bar-bg{background:var(--navy-border);border-radius:4px;height:4px;overflow:hidden;}
+  .upload-bar-fill{height:4px;background:var(--teal);border-radius:4px;width:0%;transition:width .3s;}
+  .upload-label{font-size:11px;color:var(--text-muted);margin-top:4px;}
+
+  @media(max-width:768px){
+    .shell{grid-template-columns:1fr;}
+    .sidebar{position:relative;height:auto;max-height:260px;}
+    main{padding:24px 20px 60px;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" style="flex:none">
+        <circle cx="13" cy="13" r="11" stroke="#00C9B8" stroke-width="1.8"/>
+        <path d="M8.5 13.2L11.3 16L17.5 9.5" stroke="#00C9B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">Vetted<span>Rx</span></span>
+    </div>
+    <p class="brand-tag">Healthcare RCM &amp; Medical Coding Job Registration</p>
+
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#00C9B8;"></span>Medical Coding<span class="cat-count">10</span></div>
+      <ul class="job-list" id="listCoding"></ul>
+    </div>
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#4DA6FF;"></span>Medical Billing (Front-End)<span class="cat-count">3</span></div>
+      <ul class="job-list" id="listBilling"></ul>
+    </div>
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#F2B84B;"></span>AR Calling &amp; Denial Mgmt<span class="cat-count">4</span></div>
+      <ul class="job-list" id="listAR"></ul>
+    </div>
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#2ECC9A;"></span>Credentialing &amp; Enrollment<span class="cat-count">1</span></div>
+      <ul class="job-list" id="listCred"></ul>
+    </div>
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#7B68EE;"></span>Prior Authorization<span class="cat-count">1</span></div>
+      <ul class="job-list" id="listAuth"></ul>
+    </div>
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#E8624A;"></span>Eligibility &amp; Benefits<span class="cat-count">1</span></div>
+      <ul class="job-list" id="listElig"></ul>
+    </div>
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#00C9B8;"></span>Clinical Documentation<span class="cat-count">3</span></div>
+      <ul class="job-list" id="listClinDoc"></ul>
+    </div>
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#4DA6FF;"></span>Claims &amp; EDI<span class="cat-count">2</span></div>
+      <ul class="job-list" id="listClaims"></ul>
+    </div>
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#F2B84B;"></span>Quality Audit (Non-Coding)<span class="cat-count">1</span></div>
+      <ul class="job-list" id="listQA"></ul>
+    </div>
+    <div class="cat-group">
+      <div class="cat-label"><span class="cat-dot" style="background:#2ECC9A;"></span>Patient / Payer Support<span class="cat-count">2</span></div>
+      <ul class="job-list" id="listSupport"></ul>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top-row">
+      <h1 id="pageTitle">Job Seeker Registration</h1>
+      <span class="progress-pill" id="progressPill">01 / 28</span>
+    </div>
+    <div class="seal-card" id="sealCard"></div>
+
+    <form id="regForm">
+      <div class="section">
+        <p class="section-title">Personal Details</p>
+        <div class="grid2">
+          <div class="field">
+            <label>Full Name<span class="req">*</span></label>
+            <input type="text" name="fullName" required>
+          </div>
+          <div class="field">
+            <label>Email<span class="req">*</span></label>
+            <input type="email" name="email" required>
+          </div>
+          <div class="field">
+            <label>WhatsApp Number<span class="req">*</span></label>
+            <input type="tel" name="whatsapp" placeholder="+91" required>
+            <span class="hint">Custom resume PDF will be sent to this number</span>
+          </div>
+          <div class="field">
+            <label>Password<span class="req">*</span></label>
+            <input type="password" name="password" required minlength="6" placeholder="Min 6 characters">
+            <span class="hint">Use this password to login to your candidate portal</span>
+          </div>
+          <div class="field">
+            <label>City of Residence<span class="req">*</span></label>
+            <input type="text" name="city" required>
+          </div>
+          <div class="field">
+            <label>Highest Qualification<span class="req">*</span></label>
+            <select name="education" required>
+              <option value="">Select</option>
+              <option>10th / Diploma</option>
+              <option>12th / Intermediate</option>
+              <option>Bachelor's Degree</option>
+              <option>Master's Degree</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>LinkedIn Profile (optional)</label>
+            <input type="url" name="linkedin" placeholder="https://linkedin.com/in/...">
+          </div>
+          <div class="field">
+            <label>Total RCM / Healthcare Experience (years)<span class="req">*</span></label>
+            <input type="number" min="0" step="0.5" name="totalExperience" required>
+          </div>
+          <div class="field">
+            <label>Are you currently employed?<span class="req">*</span></label>
+            <select name="currentlyEmployed" id="currentlyEmployed" required>
+              <option value="">Select</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="currentEmployerField" style="display:none;">
+          <label>Current Employer Name</label>
+          <input type="text" name="currentEmployer">
+        </div>
+        <div class="field">
+          <label>Seniority / Role Level<span class="req">*</span></label>
+          <div class="radio-row">
+            <label class="radio-pill"><input type="radio" name="seniority" value="fresher" required> Fresher</label>
+            <label class="radio-pill"><input type="radio" name="seniority" value="junior"> Junior (1–3 yrs)</label>
+            <label class="radio-pill"><input type="radio" name="seniority" value="mid"> Mid (3–6 yrs)</label>
+            <label class="radio-pill"><input type="radio" name="seniority" value="senior"> Senior (6+ yrs)</label>
+            <label class="radio-pill"><input type="radio" name="seniority" value="lead"> Team Lead / TL</label>
+            <label class="radio-pill"><input type="radio" name="seniority" value="am"> Asst. Manager / AM</label>
+            <label class="radio-pill"><input type="radio" name="seniority" value="trainer"> Trainer</label>
+          </div>
+          <span class="hint">Leads and trainers can register for their base functional role — seniority is captured above.</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <p class="section-title" id="specificTitle">Role-Specific Details</p>
+        <p class="section-sub" id="specificSub"></p>
+        <div id="dynamicFields"></div>
+      </div>
+
+      <div class="section">
+        <p class="section-title">Additional Certifications (optional)</p>
+        <p class="section-sub">Candidates with more than one certification are given higher priority.</p>
+        <div id="extraCertList"></div>
+        <button type="button" class="add-cert-btn" id="addCertBtn">+ Add Certification</button>
+      </div>
+
+      <div class="section">
+        <p class="section-title">Resume</p>
+        <div class="resume-box">
+          <div class="field">
+            <label>Upload Resume (PDF / DOC / DOCX)<span class="req">*</span></label>
+            <input type="file" name="resume" id="resumeInput" accept=".pdf,.doc,.docx" required>
+          </div>
+          <div class="upload-progress" id="uploadProgress">
+            <div class="upload-bar-bg"><div class="upload-bar-fill" id="uploadBarFill"></div></div>
+            <div class="upload-label" id="uploadLabel">Uploading resume…</div>
+          </div>
+          <div class="resume-flow">
+            <b>What happens next:</b> Your resume is securely stored. When you apply via the app, AI instantly builds an ATS-optimised, tailored resume for that specific role — and sends the PDF to your WhatsApp before your interview.
+          </div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <div class="spinner"></div>
+          <span class="btn-text">Submit Registration </span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+      <div class="success-banner" id="successBanner"></div>
+      <div class="error-banner" id="errorBanner"></div>
+    </form>
+  </main>
+</div>
+
+<script>
+/* ── Supabase Init ── */
+const { createClient } = supabase;
+const SUPA_URL = "https://clabbyimqpytnpxdrujn.supabase.co";
+const SUPA_KEY = "sb_publishable_z1qrXiZ4CMxt3yPb7zlkaQ_dkPM7A-w";
+const db = createClient(SUPA_URL, SUPA_KEY);
+
+/* ── Job Config ── */
+const CAT_COLOR = {
+  coding:"#00C9B8", billing:"#4DA6FF", ar:"#F2B84B",
+  cred:"#2ECC9A", auth:"#7B68EE", elig:"#E8624A",
+  clindoc:"#00C9B8", claims:"#4DA6FF", qa:"#F2B84B", support:"#2ECC9A"
+};
+
+const JOBS = [
+  {cat:"coding",id:"cpc",title:"Physician / Outpatient Coding",code:"CPC",bodies:["AAPC"],icon:"🏥",sub:"Entry-level gold-standard certification — clinic / physician office coding.",fields:[{type:"radio",name:"certStatus",label:"Certification Status",required:true,options:[["full","Full CPC"],["apprentice","CPC-A (Apprentice)"],["none","Not Certified / Exam Pending"]]},{type:"text",name:"aapcId",label:"AAPC Membership / Certification ID"},{type:"chips",name:"specialty",label:"Specialty Experience (select all that apply)",options:["Family Practice","Internal Medicine","Cardiology","Orthopedics","Dermatology","Pediatrics","ENT","Other"]},{type:"text",name:"emrSoftware",label:"EHR / PM Software Used",placeholder:"e.g. Epic, eClinicalWorks, athenahealth"}]},
+  {cat:"coding",id:"coc",title:"Outpatient Hospital / ASC Coding",code:"COC",bodies:["AAPC"],icon:"🔬",sub:"For hospital outpatient department or ambulatory surgery center (ASC) coding.",fields:[{type:"radio",name:"certStatus",label:"COC Certification Status",required:true,options:[["yes","Yes — Certified"],["no","Not Yet"]]},{type:"text",name:"cocId",label:"COC Certification ID"},{type:"select",name:"settingExp",label:"Primary Experience Setting",options:["Hospital Outpatient Department","Ambulatory Surgery Center (ASC)","Both"]},{type:"chips",name:"surgicalSpecialty",label:"Surgical Specialty Experience",options:["General Surgery","Orthopedics","GI / Endoscopy","Ophthalmology","Pain Management","ENT","Other"]}]},
+  {cat:"coding",id:"inpatient",title:"Inpatient Hospital Coding",code:"CIC / CCS",bodies:["AAPC","AHIMA"],icon:"🏨",sub:"Inpatient hospital coding — DRG based.",fields:[{type:"select",name:"whichCert",label:"Certification You Hold",required:true,options:["CIC (AAPC)","CCS (AHIMA)","Both","Not Yet"]},{type:"text",name:"certId",label:"Certification ID"},{type:"number",name:"drgYears",label:"DRG Coding Experience (years)"},{type:"select",name:"pcsProficiency",label:"ICD-10-PCS Proficiency",options:["Beginner","Intermediate","Expert"]},{type:"text",note:"Note: AHIMA CCS exam typically requires 2 years of prior coding experience. AAPC CIC does not mandate this."}]},
+  {cat:"coding",id:"crc",title:"Risk Adjustment / HCC Coding",code:"CRC",bodies:["AAPC"],icon:"📊",sub:"The fastest-growing specialty — Medicare Advantage and HCC risk adjustment coding.",fields:[{type:"radio",name:"certStatus",label:"CRC Certification Status",required:true,options:[["yes","Yes — Certified"],["no","Not Yet"]]},{type:"text",name:"crcId",label:"CRC Certification ID"},{type:"chips",name:"hccModels",label:"HCC Model Experience",options:["CMS-HCC","ESRD HCC","RxHCC","HHS-HCC","Other"]},{type:"number",name:"maYears",label:"Medicare Advantage Experience (years)"}]},
+  {cat:"coding",id:"cemc",title:"Evaluation & Management (E/M) Coding",code:"CEMC",bodies:["AAPC"],icon:"📋",sub:"A specialized certification focused on E/M coding.",fields:[{type:"radio",name:"certStatus",label:"CEMC Certification Status",required:true,options:[["yes","Yes — Certified"],["no","Not Yet"]]},{type:"text",name:"cemcId",label:"CEMC Certification ID"},{type:"text",name:"emFocus",label:"E/M Specialty Focus Area",placeholder:"e.g. Internal Medicine, Surgical follow-ups"}]},
+  {cat:"coding",id:"cpma",title:"Medical Auditing & Compliance",code:"CPMA",bodies:["AAPC"],icon:"🔍",sub:"For coding auditing and compliance program roles.",fields:[{type:"radio",name:"certStatus",label:"CPMA Certification Status",required:true,options:[["yes","Yes — Certified"],["no","Not Yet"]]},{type:"text",name:"cpmaId",label:"CPMA Certification ID"},{type:"number",name:"auditYears",label:"Auditing Experience (years)"},{type:"textarea",name:"complianceExp",label:"Compliance Program Experience (briefly)"}]},
+  {cat:"coding",id:"cpb",title:"Certified Professional Biller",code:"CPB",bodies:["AAPC"],icon:"💳",sub:"Not coding — this role is billing-focused (AAPC's billing-specific certification).",fields:[{type:"radio",name:"certStatus",label:"CPB Certification Status",required:true,options:[["yes","Yes — Certified"],["no","Not Yet"]]},{type:"text",name:"cpbId",label:"CPB Certification ID"},{type:"text",name:"billingSoftware",label:"Billing Software Used",placeholder:"e.g. Kareo, AdvancedMD, Waystar"},{type:"number",name:"denialYears",label:"Denial Management Experience (years)"}]},
+  {cat:"coding",id:"entry",title:"Entry-Level / Apprentice Coder",code:"CCA / CBCS",bodies:["AHIMA","NHA"],icon:"🎓",sub:"No clinical degree mandatory — high school diploma is sufficient for these certifications.",fields:[{type:"select",name:"whichCert",label:"Certification You Hold",required:true,options:["CCA (AHIMA)","CBCS (NHA)","Both","Not Yet"]},{type:"text",name:"certId",label:"Certification ID (if any)"},{type:"radio",name:"training",label:"Completed an internship / training program?",options:[["yes","Yes"],["no","No"]]},{type:"textarea",name:"trainingDetails",label:"Training / Internship Details (if any)"}]},
+  {cat:"coding",id:"ccsp",title:"Multi-Specialty Physician Coding",code:"CCS-P",bodies:["AHIMA"],icon:"🩺",sub:"For candidates with experience coding across multiple physician specialties.",fields:[{type:"radio",name:"certStatus",label:"CCS-P Certification Status",required:true,options:[["yes","Yes — Certified"],["no","Not Yet"]]},{type:"text",name:"ccspId",label:"CCS-P Certification ID"},{type:"number",name:"specialtyCount",label:"Number of Specialties Handled"},{type:"text",name:"specialtyList",label:"Specialties Handled",placeholder:"Separate with commas"}]},
+  {cat:"coding",id:"cmc",title:"Ambulatory Practice Coding",code:"CMC",bodies:["PMI"],icon:"🏪",sub:"A small-practice certification issued by PMI (Practice Management Institute).",fields:[{type:"radio",name:"certStatus",label:"CMC Certification Status",required:true,options:[["yes","Yes — Certified"],["no","Not Yet"]]},{type:"text",name:"cmcId",label:"CMC Certification ID"},{type:"number",name:"ambulatoryYears",label:"Ambulatory Practice Experience (years)"}]},
+  {cat:"billing",id:"pat-reg",title:"Patient Registration / Demo Entry",code:"Front-End Billing",bodies:["RCM"],icon:"📝",sub:"Data entry of patient demographics, insurance info, and intake forms into the PM system.",fields:[{type:"number",name:"regYears",label:"Patient Registration Experience (years)",required:true},{type:"chips",name:"pmSoftware",label:"Practice Management Software Used",options:["Epic","Athenahealth","eClinicalWorks","Cerner","Meditech","Kareo","AdvancedMD","Other"]},{type:"radio",name:"eligCheck",label:"Do you verify eligibility during registration?",options:[["yes","Yes"],["no","No"]]},{type:"number",name:"dailyVolume",label:"Average Daily Registration Volume (patients)"},{type:"select",name:"settingType",label:"Setting Type",options:["Hospital","Physician Office / Clinic","Urgent Care","Multi-Specialty","Other"]}]},
+  {cat:"billing",id:"charge-entry",title:"Charge Entry Specialist",code:"Charge Entry",bodies:["RCM"],icon:"⌨️",sub:"Accurate entry of CPT/ICD charges into the billing system from encounter documents.",fields:[{type:"number",name:"chargeYears",label:"Charge Entry Experience (years)",required:true},{type:"chips",name:"specialtyCharge",label:"Specialty / Charge Type Experience",options:["Multi-Specialty","Hospital Charges","Professional Fee","Surgery","ER","Lab","Radiology","Other"]},{type:"text",name:"chargeSoftware",label:"Billing / Charge Software Used",placeholder:"e.g. Waystar, Kareo, PracticeAdmin"},{type:"number",name:"chargesPerDay",label:"Avg. Charges Entered Per Day"},{type:"radio",name:"cptKnowledge",label:"CPT Coding Knowledge?",options:[["basic","Basic"],["intermediate","Intermediate"],["advanced","Advanced"]]}]},
+  {cat:"billing",id:"payment-posting",title:"Payment Posting Specialist",code:"Payment Posting",bodies:["RCM"],icon:"💰",sub:"ERA/EOB posting, manual posting, balance reconciliation, and underpayment identification.",fields:[{type:"number",name:"ppYears",label:"Payment Posting Experience (years)",required:true},{type:"chips",name:"ppTypes",label:"Posting Types Handled",options:["ERA / 835 Auto-posting","Manual EOB Posting","Patient Payment Posting","Denial Adjustments","Refunds","Other"]},{type:"radio",name:"eraExperience",label:"Experience with 835 EDI ERA files?",options:[["yes","Yes"],["no","No"]]},{type:"text",name:"ppSoftware",label:"Software Used",placeholder:"e.g. Availity, Waystar, Emdeon"}]},
+  {cat:"ar",id:"ar-caller",title:"AR Caller",code:"AR Calling",bodies:["RCM"],icon:"📞",sub:"Follow-up calls to insurance payers on unpaid or denied claims.",fields:[{type:"number",name:"arYears",label:"AR Calling Experience (years)",required:true},{type:"chips",name:"payerTypes",label:"Payer Types Handled",options:["Medicare","Medicaid","Blue Cross Blue Shield","Aetna","UHC","Cigna","Commercial","Managed Care","Other"]},{type:"chips",name:"arSpecialty",label:"Specialty / Service Area",options:["Physician","Hospital","DME","Home Health","Radiology","Anesthesia","Behavioral Health","Other"]},{type:"select",name:"arQueue",label:"Typical AR Aging Bucket Worked",options:["0–30 days","31–60 days","61–90 days","90+ days","All buckets"]},{type:"radio",name:"dialerExp",label:"Experience with Predictive Dialer / Auto-Dialer?",options:[["yes","Yes"],["no","No"]]}]},
+  {cat:"ar",id:"ar-analyst",title:"AR Analyst",code:"AR Analysis",bodies:["RCM"],icon:"📈",sub:"Root-cause analysis, denial trending, and AR performance reporting.",fields:[{type:"number",name:"analystYears",label:"AR Analysis Experience (years)",required:true},{type:"chips",name:"denialCategories",label:"Denial Categories Handled",options:["CO-4 (Invalid Code)","CO-11 (Diagnosis-Procedure Mismatch)","CO-50 (Not Medically Necessary)","CO-97 (Bundling)","CO-109 (Not Covered)","PR-1 (Deductible)","Other"]},{type:"radio",name:"reportingTools",label:"Use Excel / BI tools for AR reporting?",options:[["yes","Yes — advanced"],["basic","Yes — basic"],["no","No"]]},{type:"textarea",name:"arAccomplishment",label:"Brief description of your biggest AR improvement (optional)"}]},
+  {cat:"ar",id:"collections",title:"Collections Specialist",code:"Collections",bodies:["RCM"],icon:"🗂️",sub:"Patient and insurance collections — follow-up calls, payment plans, write-offs.",fields:[{type:"number",name:"collectYears",label:"Collections Experience (years)",required:true},{type:"radio",name:"collectType",label:"Primary Collections Focus",required:true,options:[["patient","Patient Collections"],["insurance","Insurance Collections"],["both","Both"]]},{type:"radio",name:"paymentPlan",label:"Experience setting up patient payment plans?",options:[["yes","Yes"],["no","No"]]},{type:"text",name:"collectSoftware",label:"Collections / PM Software Used"}]},
+  {cat:"ar",id:"qa-ar",title:"Quality Controller — AR",code:"AR Quality",bodies:["RCM"],icon:"✅",sub:"Auditing AR caller work, checking denial accuracy, and monitoring follow-up compliance.",fields:[{type:"number",name:"qaArYears",label:"AR QC / Quality Experience (years)",required:true},{type:"number",name:"teamSize",label:"Typical Team Size You Audited"},{type:"chips",name:"qaMetrics",label:"QA Metrics Tracked",options:["Accuracy Rate","Call Quality","Resolution Rate","TAT Compliance","Error Log","Other"]},{type:"textarea",name:"qaProcess",label:"Briefly describe your QA / feedback process"}]},
+  {cat:"cred",id:"credentialing",title:"Credentialing Analyst / Specialist",code:"Credentialing",bodies:["RCM"],icon:"🪪",sub:"Provider enrollment with payers and hospital privileging — CAQH, PECOS, state licensing.",fields:[{type:"number",name:"credYears",label:"Credentialing Experience (years)",required:true},{type:"chips",name:"credTypes",label:"Credentialing Types Handled",options:["Payer Enrollment","Hospital Privileging","CAQH Maintenance","PECOS Enrollment","State Licensing","DEA Maintenance","Other"]},{type:"radio",name:"caqhExp",label:"Experience with CAQH ProView?",options:[["yes","Yes"],["no","No"]]},{type:"radio",name:"pecosExp",label:"Experience with PECOS (Medicare Enrollment)?",options:[["yes","Yes"],["no","No"]]},{type:"text",name:"credSoftware",label:"Credentialing Software Used",placeholder:"e.g. Symplr, Modio, VerityStream, MD Staff"},{type:"number",name:"providersManaged",label:"Avg. Number of Providers Managed Simultaneously"}]},
+  {cat:"auth",id:"prior-auth",title:"Prior Authorization Specialist",code:"Prior Auth",bodies:["RCM"],icon:"🔐",sub:"Submitting and tracking prior auth requests with insurance payers for procedures and medications.",fields:[{type:"number",name:"authYears",label:"Prior Auth Experience (years)",required:true},{type:"chips",name:"authServiceTypes",label:"Service Types Handled",options:["Radiology / Imaging","Surgical Procedures","DME / Orthotics","Specialty Drugs / Infusion","Behavioral Health","Home Health","Skilled Nursing","Other"]},{type:"chips",name:"authPayerTypes",label:"Payers Worked With",options:["Medicare Advantage","Medicaid MCO","Commercial","BCBS","UHC","Aetna","Cigna","Other"]},{type:"radio",name:"authPortals",label:"Experience using payer portals for auth submission?",options:[["yes","Yes — multiple portals"],["some","Some portals"],["no","No — phone only"]]},{type:"radio",name:"authDenialAppeals",label:"Experience with auth denial appeals?",options:[["yes","Yes"],["no","No"]]}]},
+  {cat:"elig",id:"insurance-verif",title:"Insurance Verification Specialist",code:"Eligibility & Benefits",bodies:["RCM"],icon:"🛡️",sub:"Real-time eligibility checks, benefits breakdown, and payer communication before patient visits.",fields:[{type:"number",name:"eligYears",label:"Eligibility & Benefits Experience (years)",required:true},{type:"chips",name:"eligChannels",label:"Verification Channels Used",options:["Payer Portals","IVR / Phone","Availity","Navicure / Waystar","Batch 270/271 EDI","Other"]},{type:"chips",name:"eligPayerFocus",label:"Primary Payer Focus",options:["Medicare","Medicaid","Commercial","BCBS","Workers Comp","No-Fault / Auto","Other"]},{type:"radio",name:"coInsuranceCalc",label:"Do you calculate patient cost-share (deductible/co-ins/OOP)?",options:[["yes","Yes"],["no","No"]]},{type:"number",name:"eligDailyVolume",label:"Avg. Eligibility Checks Per Day"}]},
+  {cat:"clindoc",id:"transcription",title:"Medical Transcriptionist",code:"Transcription",bodies:["RCM"],icon:"🎤",sub:"Converting physician dictations and voice notes into structured clinical documents.",fields:[{type:"number",name:"transYears",label:"Transcription Experience (years)",required:true},{type:"number",name:"linesPerHour",label:"Lines Per Hour (LPH) Speed"},{type:"number",name:"accuracy",label:"Accuracy Rate (%)"},{type:"chips",name:"docTypes",label:"Document Types Handled",options:["H&P","Discharge Summary","Operative Report","Clinic Notes","Radiology Reports","Pathology","SOAP Notes","Other"]},{type:"radio",name:"speechRecog",label:"Experience with Speech Recognition (Nuance/M*Modal)?",options:[["yes","Yes"],["no","No"]]},{type:"text",name:"transSpecialty",label:"Specialty Focus",placeholder:"e.g. Cardiology, Ortho, Neurology"}]},
+  {cat:"clindoc",id:"scribing",title:"Medical Scribe",code:"Scribing",bodies:["RCM"],icon:"✍️",sub:"Real-time documentation of patient encounters — in-person or virtual (tele-scribing).",fields:[{type:"number",name:"scribeYears",label:"Scribing Experience (years)",required:true},{type:"radio",name:"scribeMode",label:"Scribing Mode",required:true,options:[["in-person","In-Person"],["virtual","Virtual / Tele-Scribe"],["both","Both"]]},{type:"chips",name:"scribeSpecialty",label:"Specialty Experience",options:["Emergency Medicine","Primary Care","Orthopedics","Cardiology","Internal Medicine","Urology","Other"]},{type:"text",name:"scribeEHR",label:"EHR Used for Scribing",placeholder:"e.g. Epic, Cerner, DrChrono"},{type:"radio",name:"scribeAnatomy",label:"Comfort level with medical terminology / anatomy?",options:[["advanced","Advanced"],["intermediate","Intermediate"],["basic","Basic"]]}]},
+  {cat:"clindoc",id:"doc-services",title:"Clinical Documentation Improvement (CDI)",code:"Documentation Services",bodies:["RCM"],icon:"📄",sub:"Improving inpatient documentation for accurate DRG capture and quality metrics.",fields:[{type:"number",name:"cdiYears",label:"CDI Experience (years)",required:true},{type:"radio",name:"cdiCert",label:"CDIP or CCDS Certification?",options:[["cdip","CDIP (AHIMA)"],["ccds","CCDS (ACDIS)"],["both","Both"],["none","Not Yet"]]},{type:"number",name:"queryRate",label:"Avg. Query Rate (%)"},{type:"chips",name:"cdiDRGs",label:"DRG Focus Areas",options:["Sepsis","Heart Failure","Pneumonia","COPD","Renal","Malnutrition","POA","CC/MCC Capture","Other"]},{type:"text",name:"cdiSoftware",label:"CDI Software Used",placeholder:"e.g. 3M CDI, Optum360, Nuance CAC"}]},
+  {cat:"claims",id:"claims-processor",title:"Claims Processor",code:"Claims Processing",bodies:["RCM"],icon:"📮",sub:"Reviewing, scrubbing, and submitting claims to payers — paper and electronic.",fields:[{type:"number",name:"claimsYears",label:"Claims Processing Experience (years)",required:true},{type:"chips",name:"claimsTypes",label:"Claim Types Handled",options:["Professional (CMS-1500)","Institutional (UB-04)","Dental (ADA)","DME","Coordination of Benefits (COB)","Other"]},{type:"radio",name:"claimsEDI",label:"Electronic claim submission experience?",options:[["yes","Yes — directly"],["clearinghouse","Via clearinghouse"],["no","Paper only"]]},{type:"text",name:"claimsSoftware",label:"Claims Software / Clearinghouse Used",placeholder:"e.g. Waystar, Availity, Trizetto"},{type:"number",name:"claimsVolume",label:"Avg. Claims Submitted Per Day"},{type:"radio",name:"claimsScrub",label:"Experience with claim scrubbing rules / edits?",options:[["yes","Yes"],["no","No"]]}]},
+  {cat:"claims",id:"edi-rejection",title:"EDI Rejection Specialist",code:"EDI Rejections",bodies:["RCM"],icon:"⚠️",sub:"Identifying, working, and resolving electronic claim rejections at the clearinghouse or payer level.",fields:[{type:"number",name:"ediYears",label:"EDI / Rejection Specialist Experience (years)",required:true},{type:"chips",name:"ediFormats",label:"EDI Transaction Sets Familiar With",options:["837P (Prof)","837I (Inst)","835 (ERA)","270/271 (Elig)","276/277 (Claim Status)","999 Acknowledgment","Other"]},{type:"text",name:"ediClearinghouse",label:"Clearinghouse(s) Used",placeholder:"e.g. Waystar, Change Healthcare, Availity"},{type:"chips",name:"ediRejCodes",label:"Common Rejection Codes Worked",options:["Missing NPI","Invalid Subscriber ID","Timely Filing","Duplicate Claim","Invalid Diagnosis Pointer","Authorization Required","Other"]},{type:"radio",name:"ediLoop",label:"Can you read raw EDI loop/segment structure (X12)?",options:[["yes","Yes"],["somewhat","Somewhat"],["no","No"]]}]},
+  {cat:"qa",id:"billing-qa",title:"Billing / AR Quality Analyst",code:"Quality Audit",bodies:["RCM"],icon:"🔎",sub:"Non-coding audit — auditing billing workflows, AR follow-up quality, and process compliance.",fields:[{type:"number",name:"billingQaYears",label:"Billing / AR Quality Audit Experience (years)",required:true},{type:"chips",name:"qaAreas",label:"Audit Areas Covered",options:["Payment Posting Accuracy","Charge Entry Accuracy","AR Follow-up Quality","Denial Response Quality","TAT Compliance","Registration Accuracy","Other"]},{type:"number",name:"qaErrorRate",label:"Avg. Error Rate Acceptable in Your Audits (%)"},{type:"radio",name:"qaCalibrSession",label:"Conduct calibration sessions with teams?",options:[["yes","Yes"],["no","No"]]},{type:"textarea",name:"qaToolsUsed",label:"Tools / Trackers Used for Audit (briefly)",placeholder:"e.g. Excel trackers, Jira, in-house QA portals"},{type:"text",note:"Note: This role is distinct from CPMA (coding audit). This role focuses on billing workflow quality, not CPT/ICD chart audits."}]},
+  {cat:"support",id:"patient-billing-support",title:"Patient Billing Support (Voice)",code:"Patient Support",bodies:["RCM"],icon:"🎧",sub:"Inbound/outbound calls to patients on billing queries, statement explanation, and payment plans.",fields:[{type:"number",name:"pbsYears",label:"Patient Billing Support Experience (years)",required:true},{type:"radio",name:"pbsCallType",label:"Call Type",required:true,options:[["inbound","Inbound"],["outbound","Outbound"],["both","Both"]]},{type:"number",name:"pbsCallsPerDay",label:"Avg. Calls Handled Per Day"},{type:"radio",name:"pbsPaymentPlan",label:"Experience setting up patient payment plans?",options:[["yes","Yes"],["no","No"]]},{type:"radio",name:"pbsAccent",label:"Neutral / US-accent training received?",options:[["yes","Yes"],["no","No"]]},{type:"chips",name:"pbsLanguages",label:"Languages You Can Handle Calls In",options:["English","Telugu","Tamil","Hindi","Kannada","Other"]}]},
+  {cat:"support",id:"member-services",title:"Member Services — Payer Side",code:"Member Services",bodies:["RCM"],icon:"🩺",sub:"Health plan member services — coverage queries, benefits explanation, and claims status calls.",fields:[{type:"number",name:"msYears",label:"Member Services Experience (years)",required:true},{type:"chips",name:"msLineOfBusiness",label:"Line of Business",options:["Medicare Advantage","Medicaid Managed Care","Commercial","Marketplace / Exchange","Dental / Vision","Other"]},{type:"radio",name:"msCOB",label:"Experience with Coordination of Benefits (COB) queries?",options:[["yes","Yes"],["no","No"]]},{type:"number",name:"msCsat",label:"Avg. CSAT / Quality Score (%) if tracked"},{type:"radio",name:"msAccent",label:"Neutral / US-accent training received?",options:[["yes","Yes"],["no","No"]]}]}
+];
+
+/* ── Sidebar Render ── */
+const listIds = {coding:"listCoding",billing:"listBilling",ar:"listAR",cred:"listCred",auth:"listAuth",elig:"listElig",clindoc:"listClinDoc",claims:"listClaims",qa:"listQA",support:"listSupport"};
+const catIndex = {};
+JOBS.forEach((job,i)=>{ if(!catIndex[job.cat]) catIndex[job.cat]=[]; catIndex[job.cat].push(i); });
+JOBS.forEach((job,i)=>{
+  const listEl = document.getElementById(listIds[job.cat]);
+  if(!listEl) return;
+  const li = document.createElement("li");
+  const btn = document.createElement("button");
+  btn.type="button"; btn.className="job-btn"; btn.dataset.idx=i;
+  const withinCat = catIndex[job.cat].indexOf(i)+1;
+  btn.innerHTML=`<span class="num">${String(withinCat).padStart(2,"0")}</span><span><span>${job.title}</span><span class="code">${job.code}</span></span>`;
+  btn.addEventListener("click",()=>selectJob(i));
+  li.appendChild(btn); listEl.appendChild(li);
+});
+
+/* ── Field Renderer ── */
+function fieldHTML(f){
+  if(f.note) return `<p class="hint" style="margin:4px 0 14px;background:rgba(242,184,75,0.08);border:1px solid rgba(242,184,75,0.2);padding:8px 12px;border-radius:6px;color:#F2B84B;">${f.note}</p>`;
+  const req = f.required ? `<span class="req">*</span>`:"";
+  if(f.type==="text"||f.type==="number")
+    return `<div class="field"><label>${f.label}${req}</label><input type="${f.type}" name="${f.name}" ${f.placeholder?`placeholder="${f.placeholder}"`:""} ${f.required?"required":""}></div>`;
+  if(f.type==="select"){
+    const opts=f.options.map(o=>`<option>${o}</option>`).join("");
+    return `<div class="field"><label>${f.label}${req}</label><select name="${f.name}" ${f.required?"required":""}><option value="">Select</option>${opts}</select></div>`;
+  }
+  if(f.type==="textarea")
+    return `<div class="field"><label>${f.label}${req}</label><textarea name="${f.name}" placeholder="${f.placeholder||""}"></textarea></div>`;
+  if(f.type==="radio"){
+    const opts=f.options.map(([val,label])=>`<label class="radio-pill"><input type="radio" name="${f.name}" value="${val}" ${f.required?"required":""}>${label}</label>`).join("");
+    return `<div class="field"><label>${f.label}${req}</label><div class="radio-row">${opts}</div></div>`;
+  }
+  if(f.type==="chips"){
+    const opts=f.options.map(o=>`<label class="chip-check"><input type="checkbox" name="${f.name}" value="${o}">${o}</label>`).join("");
+    return `<div class="field"><label>${f.label}</label><div class="chip-row">${opts}</div></div>`;
+  }
+  return "";
+}
+
+function bodyChipClass(b){
+  return b==="AAPC"?"chip-aapc":b==="AHIMA"?"chip-ahima":b==="NHA"?"chip-nha":b==="PMI"?"chip-pmi":"chip-rcm";
+}
+
+/* ── Select Job ── */
+let currentJob=0;
+function selectJob(i){
+  currentJob=i;
+  const job=JOBS[i];
+  const color=CAT_COLOR[job.cat]||"#00C9B8";
+  document.querySelectorAll(".job-btn").forEach(b=>b.classList.toggle("active",+b.dataset.idx===i));
+  document.getElementById("progressPill").textContent=`${String(i+1).padStart(2,"0")} / ${String(JOBS.length).padStart(2,"0")}`;
+  document.getElementById("pageTitle").textContent=`Register — ${job.title}`;
+  document.getElementById("specificSub").textContent=job.sub;
+  document.getElementById("specificTitle").textContent=`${job.code} — Role Details`;
+  const chips=job.bodies.map(b=>`<span class="body-chip ${bodyChipClass(b)}">${b}</span>`).join("");
+  document.getElementById("sealCard").innerHTML=`
+    <div class="seal-icon" style="background:${color}22;border:1px solid ${color}33;">${job.icon}</div>
+    <div>
+      <div style="font-size:17px;font-weight:700;color:#fff;margin-bottom:6px;">${job.title}</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span class="body-chip" style="background:${color}22;color:${color};border:1px solid ${color}44;">${job.code}</span>${chips}
+      </div>
+      <div style="font-size:12px;color:#8BA7C7;margin-top:6px;">${job.sub}</div>
+    </div>`;
+  document.getElementById("dynamicFields").innerHTML=job.fields.map(fieldHTML).join("");
+}
+
+document.getElementById("currentlyEmployed").addEventListener("change",e=>{
+  document.getElementById("currentEmployerField").style.display=e.target.value==="yes"?"flex":"none";
+});
+
+/* ── Extra Cert Rows ── */
+const extraCertList=document.getElementById("extraCertList");
+function addCertRow(){
+  const row=document.createElement("div"); row.className="extra-cert-row";
+  row.innerHTML=`<input type="text" placeholder="Certification (e.g. CPC)" name="extraCertName[]">
+    <input type="text" placeholder="Issuing Body (AAPC / AHIMA...)" name="extraCertBody[]">
+    <input type="text" placeholder="Certification ID" name="extraCertId[]">
+    <button type="button" class="remove-cert">Remove</button>`;
+  row.querySelector(".remove-cert").addEventListener("click",()=>row.remove());
+  extraCertList.appendChild(row);
+}
+document.getElementById("addCertBtn").addEventListener("click",addCertRow);
+
+/* ── Upload Resume to Supabase Storage ── */
+async function uploadResume(file, candidateEmail){
+  const ext = file.name.split('.').pop();
+  const safeName = candidateEmail.replace(/[^a-z0-9]/gi,'_').toLowerCase();
+  const path = `${safeName}_${Date.now()}.${ext}`;
+
+  // Show progress bar
+  const prog = document.getElementById("uploadProgress");
+  const bar = document.getElementById("uploadBarFill");
+  const lbl = document.getElementById("uploadLabel");
+  prog.style.display="block";
+  bar.style.width="30%";
+  lbl.textContent="Uploading resume…";
+
+  const { data, error } = await db.storage
+    .from('resumes')
+    .upload(path, file, { contentType: file.type, upsert: false });
+
+  if(error) throw new Error("Resume upload failed: " + error.message);
+
+  bar.style.width="100%";
+  lbl.textContent="Resume uploaded ✓";
+  return path;
+}
+
+/* ── Collect Role-Specific Data ── */
+function collectRoleData(form){
+  const job = JOBS[currentJob];
+  const roleData = {};
+  const fd = new FormData(form);
+  const coreFields = ["fullName","email","whatsapp","city","education","linkedin","totalExperience","currentlyEmployed","currentEmployer","seniority","resume"];
+  fd.forEach((val,key)=>{
+    if(coreFields.includes(key)) return;
+    if(key.endsWith("[]")) return;
+    if(roleData[key]) roleData[key]=Array.isArray(roleData[key])?[...roleData[key],val]:[roleData[key],val];
+    else roleData[key]=val;
+  });
+  return roleData;
+}
+
+/* ── Collect Extra Certs ── */
+function collectExtraCerts(form){
+  const fd = new FormData(form);
+  const names = fd.getAll("extraCertName[]");
+  const bodies = fd.getAll("extraCertBody[]");
+  const ids = fd.getAll("extraCertId[]");
+  const certs = [];
+  names.forEach((n,i)=>{ if(n.trim()) certs.push({name:n,body:bodies[i]||"",id:ids[i]||""}); });
+  return certs;
+}
+
+/* ── Form Submit ── */
+document.getElementById("regForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const form = e.target;
+  const btn = document.getElementById("submitBtn");
+  const successBanner = document.getElementById("successBanner");
+  const errorBanner = document.getElementById("errorBanner");
+
+  successBanner.style.display="none";
+  errorBanner.style.display="none";
+  btn.classList.add("loading");
+  btn.disabled=true;
+
+  try {
+    const fd = new FormData(form);
+    const resumeFile = fd.get("resume");
+    const email = fd.get("email");
+    const job = JOBS[currentJob];
+
+    // 1. Upload resume
+    let resumeUrl = null;
+    if(resumeFile && resumeFile.size > 0){
+      resumeUrl = await uploadResume(resumeFile, email);
+    }
+
+    // 2. Build DB record
+    const record = {
+      full_name:        fd.get("fullName"),
+      email:            email,
+      whatsapp:         fd.get("whatsapp"),
+      city:             fd.get("city"),
+      education:        fd.get("education"),
+      linkedin:         fd.get("linkedin") || null,
+      total_experience: parseFloat(fd.get("totalExperience")) || 0,
+      currently_employed: fd.get("currentlyEmployed"),
+      current_employer:   fd.get("currentEmployer") || null,
+      seniority:          fd.get("seniority"),
+      job_code:           job.code,
+      job_title:          job.title,
+      job_category:       job.cat,
+      resume_file_name:   resumeFile ? resumeFile.name : null,
+      resume_url:         resumeUrl,
+      extra_certs:        collectExtraCerts(form),
+      role_specific_data: collectRoleData(form)
+    };
+
+    // 3. Create Auth User
+    const password = fd.get("password");
+    const { error: authError } = await db.auth.signUp({ email: email, password: password });
+    if(authError && authError.message !== "User already registered") throw new Error(authError.message);
+    // 4. Insert to Supabase
+    const { error } = await db
+      .from("candidate_registrations")
+      .insert([record]);
+
+    if(error) throw new Error(error.message);
+
+    // 4. Success
+    successBanner.innerHTML = `✓ Registration submitted successfully!<br>
+      <span style="font-size:12px;opacity:0.85;">Welcome to VettedRx, ${record.full_name}! We'll reach you on WhatsApp (${record.whatsapp}) with next steps.</span>`;
+    successBanner.style.display="block";
+    successBanner.scrollIntoView({behavior:"smooth"});
+    form.reset();
+    selectJob(currentJob);
+
+  } catch(err) {
+    console.error("VettedRx submission error:", err);
+    errorBanner.textContent = "⚠ Submission failed: " + err.message + ". Please try again or contact support.";
+    errorBanner.style.display="block";
+    errorBanner.scrollIntoView({behavior:"smooth"});
+  } finally {
+    btn.classList.remove("loading");
+    btn.disabled=false;
+  }
+});
+
+/* ── Init ── */
+selectJob(0);
+</script>
+</body>
+</html>

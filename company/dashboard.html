@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VettedRx — Company Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+  :root {
+    --brand: #0f4c81;
+    --brand-light: #1a6bb5;
+    --brand-pale: #e8f1fa;
+    --accent: #00b894;
+    --accent-pale: #e0f7f3;
+    --warn: #e17055;
+    --warn-pale: #fdf0ec;
+    --gold: #f39c12;
+    --gold-pale: #fef9e7;
+    --surface: #ffffff;
+    --surface-2: #f7f9fc;
+    --surface-3: #eef2f7;
+    --border: #e2e8f0;
+    --border-strong: #c8d5e8;
+    --text-1: #0f172a;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --sidebar-w: 240px;
+    --header-h: 60px;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--surface-2); color: var(--text-1); display: flex; height: 100vh; overflow: hidden; font-size: 14px; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w); background: var(--brand); color: #fff;
+    display: flex; flex-direction: column; flex-shrink: 0;
+    height: 100vh; overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .sidebar-logo .logo-name {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px;
+  }
+  .sidebar-logo .logo-sub { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+
+  .role-switcher {
+    margin: 14px 14px 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 4px;
+    display: flex; gap: 2px;
+  }
+  .role-btn {
+    flex: 1; padding: 6px 4px; border: none; border-radius: 6px;
+    background: transparent; color: rgba(255,255,255,0.65);
+    font-size: 11px; font-weight: 500; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .role-btn.active { background: rgba(255,255,255,0.22); color: #fff; font-weight: 600; }
+
+  .sidebar-section { padding: 6px 10px; margin-top: 8px; }
+  .sidebar-section-label {
+    font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.4);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 4px 10px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 8px;
+    color: rgba(255,255,255,0.72); font-size: 13.5px; font-weight: 400;
+    cursor: pointer; transition: all 0.15s; margin-bottom: 2px;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.18); color: #fff; font-weight: 600; }
+  .nav-item .icon { font-size: 16px; width: 20px; flex-shrink: 0; }
+  .nav-item .badge {
+    margin-left: auto; background: var(--accent);
+    color: #fff; font-size: 10px; font-weight: 700;
+    padding: 2px 6px; border-radius: 10px; min-width: 20px; text-align: center;
+  }
+  .nav-item .badge.warn { background: var(--warn); }
+
+  .sidebar-footer {
+    margin-top: auto; padding: 14px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .company-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px; background: rgba(255,255,255,0.1);
+    border-radius: 8px; cursor: pointer;
+  }
+  .company-avatar {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--accent); display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0;
+  }
+  .company-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .company-role { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 1px; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    height: var(--header-h); background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 24px;
+    gap: 16px; flex-shrink: 0;
+  }
+  .topbar-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; color: var(--text-1); flex: 1; }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-light); }
+  .btn-outline { background: transparent; color: var(--text-2); border: 1px solid var(--border-strong); }
+  .btn-outline:hover { background: var(--surface-2); }
+  .btn-success { background: var(--accent); color: #fff; }
+  .btn-success:hover { background: #00a383; }
+  .notif-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 17px; position: relative;
+  }
+  .notif-dot {
+    position: absolute; top: 6px; right: 7px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--warn); border: 2px solid #fff;
+  }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  /* panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── STATS GRID ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 12px; color: var(--text-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 28px; font-weight: 800; color: var(--text-1); margin: 6px 0 4px; }
+  .stat-sub { font-size: 12px; color: var(--text-3); }
+  .stat-up { color: var(--accent); font-weight: 600; }
+  .stat-down { color: var(--warn); font-weight: 600; }
+  .stat-icon { font-size: 22px; margin-bottom: 8px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-title { font-weight: 600; font-size: 14px; color: var(--text-1); flex: 1; }
+  .card-body { padding: 20px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--surface-2); padding: 10px 14px;
+    text-align: left; font-size: 11px; font-weight: 600;
+    color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface-2); }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+  .badge-green { background: var(--accent-pale); color: #00836c; }
+  .badge-blue { background: var(--brand-pale); color: var(--brand); }
+  .badge-warn { background: var(--warn-pale); color: #c0392b; }
+  .badge-gold { background: var(--gold-pale); color: #b7770d; }
+  .badge-gray { background: var(--surface-3); color: var(--text-2); }
+
+  /* ── AVATAR ── */
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--brand-pale); color: var(--brand);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .avatar-row { display: flex; align-items: center; gap: 10px; }
+  .avatar-name { font-weight: 500; color: var(--text-1); }
+  .avatar-sub { font-size: 12px; color: var(--text-3); }
+
+  /* ── JOB CARD ── */
+  .job-cards { display: flex; flex-direction: column; gap: 10px; }
+  .job-card {
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; background: var(--surface);
+    display: flex; align-items: center; gap: 14px;
+    transition: box-shadow 0.15s; cursor: pointer;
+  }
+  .job-card:hover { box-shadow: var(--shadow-md); border-color: var(--brand-pale); }
+  .job-card-icon {
+    width: 42px; height: 42px; border-radius: 8px;
+    background: var(--brand-pale); display: flex;
+    align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+  }
+  .job-card-info { flex: 1; }
+  .job-card-title { font-weight: 600; font-size: 14px; color: var(--text-1); }
+  .job-card-meta { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+  .job-card-stats { display: flex; gap: 16px; margin-top: 6px; }
+  .job-stat { font-size: 12px; color: var(--text-2); }
+  .job-stat strong { color: var(--brand); font-weight: 700; }
+  .job-card-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* ── CANDIDATE CARD ── */
+  .cand-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cand-card {
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; background: var(--surface);
+    display: flex; flex-direction: column; gap: 12px;
+    transition: all 0.15s; position: relative;
+  }
+  .cand-card.selected { border-color: var(--accent); background: var(--accent-pale); }
+  .cand-card-header { display: flex; align-items: flex-start; gap: 12px; }
+  .cand-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--brand), var(--brand-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .cand-name { font-weight: 600; font-size: 14px; }
+  .cand-role { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .cand-score {
+    margin-left: auto; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--brand); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .cand-score.high { background: var(--accent); }
+  .cand-score.mid { background: var(--gold); }
+  .score-bar { height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 2px; background: var(--brand); }
+  .score-fill.accent { background: var(--accent); }
+  .cand-skills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .skill-tag {
+    padding: 3px 8px; border-radius: 4px;
+    background: var(--brand-pale); color: var(--brand);
+    font-size: 11px; font-weight: 500;
+  }
+  .cand-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .select-check {
+    position: absolute; top: 12px; right: 12px;
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--border-strong); background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 11px; transition: all 0.15s;
+  }
+  .select-check.checked { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ── PIPELINE ── */
+  .pipeline { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+  .pipe-col { min-width: 200px; flex-shrink: 0; }
+  .pipe-col-header {
+    padding: 10px 12px; border-radius: 8px 8px 0 0;
+    font-size: 12px; font-weight: 600; color: var(--text-2);
+    background: var(--surface-3); border: 1px solid var(--border);
+    border-bottom: none; display: flex; justify-content: space-between;
+  }
+  .pipe-col-count {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 0 0 8px 8px; padding: 10px;
+    min-height: 120px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .pipe-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px 12px; font-size: 12px;
+    cursor: grab; transition: box-shadow 0.1s;
+  }
+  .pipe-item:hover { box-shadow: var(--shadow-md); }
+  .pipe-item-name { font-weight: 600; margin-bottom: 3px; }
+  .pipe-item-role { color: var(--text-3); font-size: 11px; }
+
+  /* ── INTERVIEW Q ── */
+  .q-item {
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; margin-bottom: 10px; background: var(--surface);
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .q-num {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--brand-pale); color: var(--brand);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .q-text { font-size: 13.5px; line-height: 1.5; flex: 1; }
+  .q-meta { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  input, select, textarea {
+    padding: 9px 12px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 13px; font-family: inherit; color: var(--text-1);
+    outline: none; transition: border 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--brand); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ── NOTIFICATION PANEL ── */
+  .notif-compose {
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface-2); padding: 16px;
+    margin-bottom: 16px;
+  }
+  .notif-compose textarea {
+    width: 100%; min-height: 100px; margin-bottom: 10px;
+    background: var(--surface);
+  }
+  .notif-recipients {
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap; padding: 10px; background: var(--surface);
+    border-radius: 7px; border: 1px solid var(--border); min-height: 44px;
+  }
+  .recipient-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px 3px 4px; border-radius: 20px;
+    background: var(--brand-pale); color: var(--brand);
+    font-size: 12px; font-weight: 500;
+  }
+  .recipient-chip img { width: 20px; height: 20px; border-radius: 50%; }
+  .chip-avatar {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--brand); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700;
+  }
+
+  /* ── ANALYTICS ── */
+  .chart-placeholder {
+    height: 160px; background: var(--surface-2);
+    border-radius: 8px; border: 1px dashed var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-3); font-size: 13px;
+    position: relative; overflow: hidden;
+  }
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 140px; padding: 0 12px; }
+  .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+  .bar {
+    width: 100%; border-radius: 4px 4px 0 0;
+    background: var(--brand); transition: opacity 0.15s;
+    min-height: 4px;
+  }
+  .bar:hover { opacity: 0.8; }
+  .bar.accent { background: var(--accent); }
+  .bar-label { font-size: 10px; color: var(--text-3); }
+  .bar-val { font-size: 11px; font-weight: 600; color: var(--text-2); }
+
+  /* ── PROGRESS ── */
+  .progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .progress-label { font-size: 12px; color: var(--text-2); width: 120px; flex-shrink: 0; }
+  .progress-bar { flex: 1; height: 8px; background: var(--surface-3); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; }
+  .progress-val { font-size: 12px; font-weight: 600; color: var(--text-1); width: 36px; text-align: right; }
+
+  /* ── MOCK INTERVIEW VIEWER ── */
+  .interview-card {
+    border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; background: var(--surface);
+    margin-bottom: 12px;
+  }
+  .interview-video {
+    height: 140px; background: #0f172a;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .play-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; color: #fff;
+  }
+  .interview-info { padding: 12px 14px; }
+  .interview-name { font-weight: 600; font-size: 13px; }
+  .interview-meta { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+  .interview-score-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .int-score {
+    flex: 1; min-width: 80px; padding: 8px;
+    background: var(--surface-2); border-radius: 6px; text-align: center;
+  }
+  .int-score-val { font-size: 18px; font-weight: 800; color: var(--brand); }
+  .int-score-label { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+  .tab {
+    padding: 9px 16px; font-size: 13px; font-weight: 500;
+    color: var(--text-3); cursor: pointer; border: none; background: none;
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: all 0.15s;
+  }
+  .tab.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+  .tab:hover:not(.active) { color: var(--text-2); }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 14px;
+    width: 560px; max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 700; }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--surface-2); border: none; font-size: 17px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer {
+    padding: 16px 24px; border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--text-1); color: #fff;
+    padding: 12px 18px; border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-md);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.25s; z-index: 9999;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--accent); }
+
+  /* ── MISC ── */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .section-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 700; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .text-muted { color: var(--text-3); font-size: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--text-3);
+  }
+  .empty-state .es-icon { font-size: 40px; margin-bottom: 10px; }
+
+  /* selected count bar */
+  .selection-bar {
+    position: sticky; bottom: 0; left: 0; right: 0;
+    background: var(--brand); color: #fff;
+    padding: 12px 20px; display: none;
+    align-items: center; gap: 14px;
+    border-radius: 10px; margin-top: 16px;
+    box-shadow: var(--shadow-md);
+  }
+  .selection-bar.visible { display: flex; }
+  .sel-count { font-weight: 700; font-size: 15px; }
+  .sel-label { flex: 1; font-size: 13px; opacity: 0.85; }
+
+  /* scroll */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-name">VettedRx</div>
+    <div class="logo-sub">Company Portal</div>
+  </div>
+
+  <div class="role-switcher" id="roleSwitcher" style="display:none">
+    <button class="role-btn active" onclick="switchRole('admin', this)">Admin</button>
+    <button class="role-btn" onclick="switchRole('hr', this)">HR</button>
+    <button class="role-btn" onclick="switchRole('bd', this)">BD</button>
+  </div>
+
+  <!-- Admin Nav -->
+  <div id="nav-admin">
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Overview</div>
+      <button class="nav-item active" onclick="showPanel('overview', this)"><span class="icon">📊</span> Dashboard</button>
+      <button class="nav-item" onclick="showPanel('analytics', this)"><span class="icon">📈</span> Analytics</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Recruitment</div>
+      <button class="nav-item" onclick="showPanel('jobs', this)"><span class="icon">💼</span> Job Postings <span class="badge">4</span></button>
+      <button class="nav-item" onclick="showPanel('candidates', this)"><span class="icon">👥</span> Candidates <span class="badge">23</span></button>
+      <button class="nav-item" onclick="showPanel('interviews', this)"><span class="icon">🎙️</span> Mock Interviews <span class="badge warn">7</span></button>
+      <button class="nav-item" onclick="showPanel('pipeline', this)"><span class="icon">🔄</span> Pipeline</button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Company</div>
+      <button class="nav-item" onclick="showPanel('profile', this)"><span class="icon">🏢</span> Company Profile</button>
+      <button class="nav-item" onclick="showPanel('team', this)"><span class="icon">👤</span> Team Members</button>
+    </div>
+  </div>
+
+  <!-- HR Nav -->
+  <div id="nav-hr" style="display:none">
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">HR Panel</div>
+      <button class="nav-item active" onclick="showPanel('hr-dashboard', this)"><span class="icon">📋</span> My Dashboard</button>
+      <button class="nav-item" onclick="showPanel('jobs', this)"><span class="icon">💼</span> Job Postings <span class="badge">4</span></button>
+      <button class="nav-item" onclick="showPanel('candidates', this)"><span class="icon">👥</span> Candidates</button>
+      <button class="nav-item" onclick="showPanel('interviews', this)"><span class="icon">🎙️</span> View Interviews <span class="badge warn">7</span></button>
+      <button class="nav-item" onclick="showPanel('questions', this)"><span class="icon">❓</span> Interview Questions</button>
+      <button class="nav-item" onclick="showPanel('notify', this)"><span class="icon">📨</span> Send Notifications</button>
+      <button class="nav-item" onclick="showPanel('pipeline', this)"><span class="icon">🔄</span> Hiring Pipeline</button>
+    </div>
+  </div>
+
+  <!-- BD Nav -->
+  <div id="nav-bd" style="display:none">
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Business</div>
+      <button class="nav-item active" onclick="showPanel('bd-dashboard', this)"><span class="icon">💹</span> BD Dashboard</button>
+      <button class="nav-item" onclick="showPanel('analytics', this)"><span class="icon">📈</span> Performance Report</button>
+      <button class="nav-item" onclick="showPanel('bd-billing', this)"><span class="icon">💳</span> Billing & Invoices</button>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="company-card" onclick="doLogout()" title="Click to Logout" style="cursor:pointer;">
+      <div class="company-avatar">HI</div>
+      <div>
+        <div class="company-name">HealthInfo India</div>
+        <div class="company-role" id="role-label">Company Admin</div><div style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:4px;">Click to logout</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard Overview</div>
+    <div class="topbar-actions">
+      <button class="notif-btn" title="Notifications">🔔<span class="notif-dot"></span></button>
+      <button class="btn btn-primary" onclick="openModal('postJobModal')">+ Post New Job</button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══ PANEL: OVERVIEW ══ -->
+    <div class="panel active" id="panel-overview">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💼</div>
+          <div class="stat-label">Active Jobs</div>
+          <div class="stat-value">4</div>
+          <div class="stat-sub"><span class="stat-up">+1</span> this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">Total Applicants</div>
+          <div class="stat-value">87</div>
+          <div class="stat-sub"><span class="stat-up">+12</span> this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🎙️</div>
+          <div class="stat-label">Mock Interviews</div>
+          <div class="stat-value">23</div>
+          <div class="stat-sub"><span class="stat-up">7</span> pending review</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Hired via VettedRx</div>
+          <div class="stat-value">11</div>
+          <div class="stat-sub"><span class="stat-up">3</span> this month</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 Active Job Postings</div>
+            <button class="btn btn-outline" onclick="showPanel('jobs', null)" style="padding:5px 10px;font-size:12px">View All</button>
+          </div>
+          <div class="card-body">
+            <div class="job-cards">
+              <div class="job-card">
+                <div class="job-card-icon">🏥</div>
+                <div class="job-card-info">
+                  <div class="job-card-title">Medical Coder — ICD-10</div>
+                  <div class="job-card-meta">Hyderabad · 1–3 yrs · ₹3–5 LPA</div>
+                  <div class="job-card-stats">
+                    <div class="job-stat">Applicants: <strong>34</strong></div>
+                    <div class="job-stat">Shortlisted: <strong>8</strong></div>
+                    <div class="job-stat">Interviewed: <strong>5</strong></div>
+                  </div>
+                </div>
+                <span class="badge badge-green">Active</span>
+              </div>
+              <div class="job-card">
+                <div class="job-card-icon">💊</div>
+                <div class="job-card-info">
+                  <div class="job-card-title">Medical Billing Analyst</div>
+                  <div class="job-card-meta">Bangalore · 0–2 yrs · ₹2.5–4 LPA</div>
+                  <div class="job-card-stats">
+                    <div class="job-stat">Applicants: <strong>21</strong></div>
+                    <div class="job-stat">Shortlisted: <strong>6</strong></div>
+                    <div class="job-stat">Interviewed: <strong>3</strong></div>
+                  </div>
+                </div>
+                <span class="badge badge-green">Active</span>
+              </div>
+              <div class="job-card">
+                <div class="job-card-icon">📋</div>
+                <div class="job-card-info">
+                  <div class="job-card-title">Claims Processing Executive</div>
+                  <div class="job-card-meta">Chennai · Fresher · ₹2–3 LPA</div>
+                  <div class="job-card-stats">
+                    <div class="job-stat">Applicants: <strong>32</strong></div>
+                    <div class="job-stat">Shortlisted: <strong>9</strong></div>
+                  </div>
+                </div>
+                <span class="badge badge-gold">Filling Fast</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏆 Top Candidates (This Week)</div>
+            <button class="btn btn-outline" onclick="showPanel('candidates', null)" style="padding:5px 10px;font-size:12px">View All</button>
+          </div>
+          <div class="card-body">
+            <table>
+              <thead>
+                <tr><th>Candidate</th><th>Role Applied</th><th>Score</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="avatar-row"><div class="avatar">PR</div><div><div class="avatar-name">Priya Reddy</div><div class="avatar-sub">B.Pharm, Hyd</div></div></div></td>
+                  <td>ICD-10 Coder</td>
+                  <td><strong style="color:var(--accent)">92%</strong></td>
+                  <td><span class="badge badge-green">Shortlisted</span></td>
+                </tr>
+                <tr>
+                  <td><div class="avatar-row"><div class="avatar">AK</div><div><div class="avatar-name">Arun Kumar</div><div class="avatar-sub">DMLT, Blr</div></div></div></td>
+                  <td>Medical Billing</td>
+                  <td><strong style="color:var(--brand)">88%</strong></td>
+                  <td><span class="badge badge-blue">In Review</span></td>
+                </tr>
+                <tr>
+                  <td><div class="avatar-row"><div class="avatar">SM</div><div><div class="avatar-name">Sneha Mehta</div><div class="avatar-sub">Life Sci, Chn</div></div></div></td>
+                  <td>Claims Exec</td>
+                  <td><strong style="color:var(--gold)">79%</strong></td>
+                  <td><span class="badge badge-gray">Pending</span></td>
+                </tr>
+                <tr>
+                  <td><div class="avatar-row"><div class="avatar">VN</div><div><div class="avatar-name">Vijay Nair</div><div class="avatar-sub">B.Pharm, Hyd</div></div></div></td>
+                  <td>ICD-10 Coder</td>
+                  <td><strong style="color:var(--accent)">85%</strong></td>
+                  <td><span class="badge badge-green">Shortlisted</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <div class="card-title">🔄 Hiring Pipeline — All Roles</div>
+        </div>
+        <div class="card-body">
+          <div class="pipeline">
+            <div class="pipe-col">
+              <div class="pipe-col-header">Applied <span class="badge badge-gray" style="font-size:10px">34</span></div>
+              <div class="pipe-col-count">
+                <div class="pipe-item"><div class="pipe-item-name">Priya Reddy</div><div class="pipe-item-role">ICD-10 Coder</div></div>
+                <div class="pipe-item"><div class="pipe-item-name">Ravi Shankar</div><div class="pipe-item-role">Medical Billing</div></div>
+                <div class="pipe-item"><div class="pipe-item-name">Anita Sinha</div><div class="pipe-item-role">Claims Exec</div></div>
+              </div>
+            </div>
+            <div class="pipe-col">
+              <div class="pipe-col-header">Screened <span class="badge badge-blue" style="font-size:10px">18</span></div>
+              <div class="pipe-col-count">
+                <div class="pipe-item"><div class="pipe-item-name">Arun Kumar</div><div class="pipe-item-role">Medical Billing</div></div>
+                <div class="pipe-item"><div class="pipe-item-name">Deepa V</div><div class="pipe-item-role">ICD-10 Coder</div></div>
+              </div>
+            </div>
+            <div class="pipe-col">
+              <div class="pipe-col-header">Mock Interview <span class="badge badge-gold" style="font-size:10px">8</span></div>
+              <div class="pipe-col-count">
+                <div class="pipe-item"><div class="pipe-item-name">Vijay Nair</div><div class="pipe-item-role">ICD-10 · Score 85%</div></div>
+                <div class="pipe-item"><div class="pipe-item-name">Sneha Mehta</div><div class="pipe-item-role">Claims · Score 79%</div></div>
+              </div>
+            </div>
+            <div class="pipe-col">
+              <div class="pipe-col-header">HR Interview <span class="badge badge-warn" style="font-size:10px;background:var(--warn-pale);color:var(--warn)">5</span></div>
+              <div class="pipe-col-count">
+                <div class="pipe-item"><div class="pipe-item-name">Priya Reddy</div><div class="pipe-item-role">Scheduled: Mon 10AM</div></div>
+              </div>
+            </div>
+            <div class="pipe-col">
+              <div class="pipe-col-header">Offered <span class="badge badge-green" style="font-size:10px">3</span></div>
+              <div class="pipe-col-count">
+                <div class="pipe-item"><div class="pipe-item-name">Ramesh T</div><div class="pipe-item-role">Offer Accepted ✅</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: JOBS ══ -->
+    <div class="panel" id="panel-jobs">
+      <div class="section-header">
+        <div class="section-title">Job Postings</div>
+        <button class="btn btn-primary" onclick="openModal('postJobModal')">+ Post New Job</button>
+      </div>
+      <div class="job-cards">
+        <div class="job-card" style="flex-direction:column;align-items:flex-start;gap:10px">
+          <div style="display:flex;align-items:center;gap:14px;width:100%">
+            <div class="job-card-icon">🏥</div>
+            <div class="job-card-info">
+              <div class="job-card-title">Medical Coder — ICD-10, CPT</div>
+              <div class="job-card-meta">📍 Hyderabad · 💼 1–3 yrs · 💰 ₹3–5 LPA · Posted: 3 days ago</div>
+            </div>
+            <span class="badge badge-green">Active</span>
+            <div class="job-card-actions">
+              <button class="btn btn-outline" style="padding:5px 10px;font-size:12px" onclick="showPanel('candidates', null)">View Applicants (34)</button>
+              <button class="btn btn-outline" style="padding:5px 10px;font-size:12px">Edit</button>
+              <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:var(--warn)">Close Job</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;padding:10px 14px;background:var(--surface-2);border-radius:7px;width:100%">
+            <div class="job-stat">📨 Applied: <strong>34</strong></div>
+            <div class="job-stat">⭐ Shortlisted: <strong>8</strong></div>
+            <div class="job-stat">🎙️ Interviewed: <strong>5</strong></div>
+            <div class="job-stat">✅ Offered: <strong>1</strong></div>
+            <div class="job-stat">📅 Deadline: <strong>Dec 20</strong></div>
+          </div>
+        </div>
+        <div class="job-card" style="flex-direction:column;align-items:flex-start;gap:10px">
+          <div style="display:flex;align-items:center;gap:14px;width:100%">
+            <div class="job-card-icon">💊</div>
+            <div class="job-card-info">
+              <div class="job-card-title">Medical Billing Analyst</div>
+              <div class="job-card-meta">📍 Bangalore · 💼 0–2 yrs · 💰 ₹2.5–4 LPA · Posted: 5 days ago</div>
+            </div>
+            <span class="badge badge-green">Active</span>
+            <div class="job-card-actions">
+              <button class="btn btn-outline" style="padding:5px 10px;font-size:12px" onclick="showPanel('candidates', null)">View Applicants (21)</button>
+              <button class="btn btn-outline" style="padding:5px 10px;font-size:12px">Edit</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;padding:10px 14px;background:var(--surface-2);border-radius:7px;width:100%">
+            <div class="job-stat">📨 Applied: <strong>21</strong></div>
+            <div class="job-stat">⭐ Shortlisted: <strong>6</strong></div>
+            <div class="job-stat">🎙️ Interviewed: <strong>3</strong></div>
+            <div class="job-stat">✅ Offered: <strong>0</strong></div>
+            <div class="job-stat">📅 Deadline: <strong>Dec 25</strong></div>
+          </div>
+        </div>
+        <div class="job-card" style="flex-direction:column;align-items:flex-start;gap:10px">
+          <div style="display:flex;align-items:center;gap:14px;width:100%">
+            <div class="job-card-icon">📋</div>
+            <div class="job-card-info">
+              <div class="job-card-title">Claims Processing Executive</div>
+              <div class="job-card-meta">📍 Chennai · 💼 Fresher · 💰 ₹2–3 LPA · Posted: 1 week ago</div>
+            </div>
+            <span class="badge badge-gold">Filling Fast</span>
+            <div class="job-card-actions">
+              <button class="btn btn-outline" style="padding:5px 10px;font-size:12px">View Applicants (32)</button>
+              <button class="btn btn-outline" style="padding:5px 10px;font-size:12px">Edit</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;padding:10px 14px;background:var(--surface-2);border-radius:7px;width:100%">
+            <div class="job-stat">📨 Applied: <strong>32</strong></div>
+            <div class="job-stat">⭐ Shortlisted: <strong>9</strong></div>
+            <div class="job-stat">🎙️ Interviewed: <strong>4</strong></div>
+            <div class="job-stat">✅ Offered: <strong>2</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: CANDIDATES ══ -->
+    <div class="panel" id="panel-candidates">
+      <div class="section-header">
+        <div class="section-title">Candidate Pool</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select style="font-size:13px;padding:7px 12px"><option>All Roles</option><option>ICD-10 Coder</option><option>Medical Billing</option><option>Claims Exec</option></select>
+          <select style="font-size:13px;padding:7px 12px"><option>All Locations</option><option>Hyderabad</option><option>Bangalore</option><option>Chennai</option></select>
+          <select style="font-size:13px;padding:7px 12px"><option>Sort: AI Score ↓</option><option>Sort: Newest</option></select>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active">All (87)</button>
+        <button class="tab">Shortlisted (23)</button>
+        <button class="tab">Mock Interviewed (8)</button>
+        <button class="tab">Rejected (14)</button>
+      </div>
+
+      <div class="cand-grid" id="candidateGrid">
+        <!-- Cards injected by JS -->
+      </div>
+
+      <div class="selection-bar" id="selectionBar">
+        <div class="sel-count" id="selCount">0 selected</div>
+        <div class="sel-label">candidates selected for interview invitation</div>
+        <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.3)" onclick="openModal('inviteModal')">📧 Send Interview Invite</button>
+        <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.3)">✅ Mark Shortlisted</button>
+        <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.3)" onclick="clearSelection()">✕ Clear</button>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: MOCK INTERVIEWS ══ -->
+    <div class="panel" id="panel-interviews">
+      <div class="section-header">
+        <div class="section-title">AI Mock Interview Recordings</div>
+        <div style="display:flex;gap:8px">
+          <select style="font-size:13px;padding:7px 12px"><option>All Roles</option><option>ICD-10 Coder</option></select>
+          <select style="font-size:13px;padding:7px 12px"><option>Sort: Score ↓</option></select>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="interview-card">
+          <div class="interview-video">
+            <div class="play-btn">▶</div>
+            <div style="position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.6);color:#fff;font-size:10px;padding:3px 7px;border-radius:4px">12:34</div>
+            <div style="position:absolute;top:8px;right:8px"><span class="badge badge-green">New</span></div>
+          </div>
+          <div class="interview-info">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="cand-avatar" style="width:32px;height:32px;font-size:12px">PR</div>
+              <div>
+                <div class="interview-name">Priya Reddy</div>
+                <div class="interview-meta">ICD-10 Coder · Hyderabad · Dec 10</div>
+              </div>
+              <div class="select-check checked" style="margin-left:auto" onclick="toggleCheck(this)">✓</div>
+            </div>
+            <div class="interview-score-row">
+              <div class="int-score"><div class="int-score-val" style="color:var(--accent)">92</div><div class="int-score-label">Overall</div></div>
+              <div class="int-score"><div class="int-score-val">88</div><div class="int-score-label">Technical</div></div>
+              <div class="int-score"><div class="int-score-val" style="color:var(--accent)">96</div><div class="int-score-label">Communication</div></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px">
+              <button class="btn btn-success" style="flex:1;padding:7px;font-size:12px" onclick="openModal('inviteModal')">📅 Call for Interview</button>
+              <button class="btn btn-outline" style="padding:7px 12px;font-size:12px">📝 Notes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="interview-card">
+          <div class="interview-video">
+            <div class="play-btn">▶</div>
+            <div style="position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.6);color:#fff;font-size:10px;padding:3px 7px;border-radius:4px">09:58</div>
+          </div>
+          <div class="interview-info">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="cand-avatar" style="width:32px;height:32px;font-size:12px">AK</div>
+              <div>
+                <div class="interview-name">Arun Kumar</div>
+                <div class="interview-meta">Medical Billing · Bangalore · Dec 9</div>
+              </div>
+              <div class="select-check" onclick="toggleCheck(this)" style="margin-left:auto"></div>
+            </div>
+            <div class="interview-score-row">
+              <div class="int-score"><div class="int-score-val">88</div><div class="int-score-label">Overall</div></div>
+              <div class="int-score"><div class="int-score-val">91</div><div class="int-score-label">Technical</div></div>
+              <div class="int-score"><div class="int-score-val">84</div><div class="int-score-label">Communication</div></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px">
+              <button class="btn btn-success" style="flex:1;padding:7px;font-size:12px" onclick="openModal('inviteModal')">📅 Call for Interview</button>
+              <button class="btn btn-outline" style="padding:7px 12px;font-size:12px">📝 Notes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="interview-card">
+          <div class="interview-video">
+            <div class="play-btn">▶</div>
+            <div style="position:absolute;top:8px;left:8px;background:rgba(0,0,0,0.6);color:#fff;font-size:10px;padding:3px 7px;border-radius:4px">11:22</div>
+          </div>
+          <div class="interview-info">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="cand-avatar" style="width:32px;height:32px;font-size:12px;background:linear-gradient(135deg,#e17055,#d35400)">SM</div>
+              <div>
+                <div class="interview-name">Sneha Mehta</div>
+                <div class="interview-meta">Claims Exec · Chennai · Dec 8</div>
+              </div>
+              <div class="select-check" onclick="toggleCheck(this)" style="margin-left:auto"></div>
+            </div>
+            <div class="interview-score-row">
+              <div class="int-score"><div class="int-score-val" style="color:var(--gold)">79</div><div class="int-score-label">Overall</div></div>
+              <div class="int-score"><div class="int-score-val" style="color:var(--gold)">74</div><div class="int-score-label">Technical</div></div>
+              <div class="int-score"><div class="int-score-val">85</div><div class="int-score-label">Communication</div></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:10px">
+              <button class="btn btn-outline" style="flex:1;padding:7px;font-size:12px">📅 Call for Interview</button>
+              <button class="btn btn-outline" style="padding:7px 12px;font-size:12px">📝 Notes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-header">
+          <div class="card-title">📤 Bulk Interview Invite — Select above and send together</div>
+          <button class="btn btn-primary" onclick="openModal('inviteModal')">Send Invite to Selected (1)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: INTERVIEW QUESTIONS (HR) ══ -->
+    <div class="panel" id="panel-questions">
+      <div class="section-header">
+        <div class="section-title">Interview Questions Bank</div>
+        <button class="btn btn-primary" onclick="openModal('addQModal')">+ Add Questions</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active">ICD-10 Coding (8)</button>
+        <button class="tab">Medical Billing (6)</button>
+        <button class="tab">Claims Processing (5)</button>
+        <button class="tab">General HR (4)</button>
+      </div>
+
+      <div class="q-item">
+        <div class="q-num">1</div>
+        <div>
+          <div class="q-text">What is the difference between ICD-10-CM and ICD-10-PCS? When would you use each?</div>
+          <div class="q-meta">Category: Technical · Difficulty: Medium · Added by: Kavitha HR · 2 days ago</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-left:auto">
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px">Edit</button>
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:var(--warn)">Delete</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">2</div>
+        <div>
+          <div class="q-text">Explain the concept of "code first" and "use additional code" instructions in ICD-10-CM. Give an example.</div>
+          <div class="q-meta">Category: Technical · Difficulty: Hard · Added by: Kavitha HR · 2 days ago</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-left:auto">
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px">Edit</button>
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:var(--warn)">Delete</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">3</div>
+        <div>
+          <div class="q-text">A patient comes in with Type 2 diabetes with diabetic chronic kidney disease, Stage 3. How would you code this?</div>
+          <div class="q-meta">Category: Practical Case · Difficulty: Hard · Added by: Rajan HR · 1 day ago</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-left:auto">
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px">Edit</button>
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:var(--warn)">Delete</button>
+        </div>
+      </div>
+      <div class="q-item">
+        <div class="q-num">4</div>
+        <div>
+          <div class="q-text">What is a National Correct Coding Initiative (NCCI) edit? How does it affect claim submission?</div>
+          <div class="q-meta">Category: Compliance · Difficulty: Medium · Added by: Kavitha HR · 3 days ago</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-left:auto">
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px">Edit</button>
+          <button class="btn btn-outline" style="padding:5px 10px;font-size:12px;color:var(--warn)">Delete</button>
+        </div>
+      </div>
+      <div style="padding:12px 16px;background:var(--accent-pale);border:1px solid var(--accent);border-radius:8px;margin-top:12px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px">🤖</span>
+        <div>
+          <div style="font-weight:600;font-size:13px;color:#00836c">AI Question Security</div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:2px">These questions are rephrased by AI before each mock interview to prevent leakage. Original intent is preserved.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: NOTIFICATIONS ══ -->
+    <div class="panel" id="panel-notify">
+      <div class="section-header">
+        <div class="section-title">Send Notifications to Candidates</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📧 Compose Message</div></div>
+          <div class="card-body">
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Recipients</label>
+              <div class="notif-recipients" id="recipientList">
+                <div class="recipient-chip"><div class="chip-avatar">PR</div> Priya Reddy</div>
+                <div class="recipient-chip"><div class="chip-avatar">AK</div> Arun Kumar</div>
+                <div class="recipient-chip"><div class="chip-avatar">VN</div> Vijay Nair</div>
+                <span style="font-size:12px;color:var(--text-3)">+ add more</span>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Channel</label>
+              <div style="display:flex;gap:8px">
+                <label style="display:flex;align-items:center;gap:5px;font-weight:400;cursor:pointer"><input type="checkbox" checked> 📧 Email</label>
+                <label style="display:flex;align-items:center;gap:5px;font-weight:400;cursor:pointer"><input type="checkbox" checked> 💬 WhatsApp</label>
+                <label style="display:flex;align-items:center;gap:5px;font-weight:400;cursor:pointer"><input type="checkbox"> 📱 SMS</label>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Subject (Email)</label>
+              <input type="text" value="Interview Invitation — Medical Coder Position at HealthInfo India">
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Message</label>
+              <textarea style="min-height:120px">Dear {{candidate_name}},
+
+Congratulations! We are pleased to invite you for an interview for the Medical Coder (ICD-10) position at HealthInfo India.
+
+📅 Date: December 18, 2024
+⏰ Time: 10:00 AM IST
+📍 Mode: Video (Google Meet link below)
+
+Please confirm your availability by replying to this message.
+
+Best regards,
+HR Team — HealthInfo India</textarea>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="sendNotif()" style="flex:1">📤 Send to All 3 Candidates</button>
+              <button class="btn btn-outline">💾 Save Draft</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Notification History</div></div>
+          <div class="card-body">
+            <table>
+              <thead><tr><th>Date</th><th>Message</th><th>Sent To</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Dec 10</td><td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Shortlist Confirmation</td><td>8 candidates</td><td><span class="badge badge-green">Delivered</span></td></tr>
+                <tr><td>Dec 8</td><td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Mock Interview Schedule</td><td>12 candidates</td><td><span class="badge badge-green">Delivered</span></td></tr>
+                <tr><td>Dec 5</td><td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Application Received</td><td>34 candidates</td><td><span class="badge badge-green">Delivered</span></td></tr>
+                <tr><td>Dec 3</td><td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Job Alert Broadcast</td><td>120 seekers</td><td><span class="badge badge-blue">98% Open</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: HR DASHBOARD ══ -->
+    <div class="panel" id="panel-hr-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-label">My Open Positions</div><div class="stat-value">3</div><div class="stat-sub">Across 3 cities</div></div>
+        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-label">Pending Reviews</div><div class="stat-value">7</div><div class="stat-sub"><span class="stat-down">Action needed</span></div></div>
+        <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-label">Interviews Scheduled</div><div class="stat-value">5</div><div class="stat-sub">This week</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Offers Extended</div><div class="stat-value">3</div><div class="stat-sub">2 accepted</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">⚡ Quick Actions</div></div>
+        <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="showPanel('questions',null)">❓ Add Interview Questions</button>
+          <button class="btn btn-outline" onclick="showPanel('interviews',null)">🎙️ Review Mock Interviews</button>
+          <button class="btn btn-outline" onclick="showPanel('notify',null)">📨 Send Bulk Invite</button>
+          <button class="btn btn-outline" onclick="showPanel('candidates',null)">👥 View All Candidates</button>
+          <button class="btn btn-outline" onclick="openModal('postJobModal')">💼 Post New Job</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: BD DASHBOARD ══ -->
+    <div class="panel" id="panel-bd-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📤</div><div class="stat-label">Profiles Sent</div><div class="stat-value">87</div><div class="stat-sub">From VettedRx platform</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Converted to Hires</div><div class="stat-value">11</div><div class="stat-sub"><span class="stat-up">12.6%</span> conversion rate</div></div>
+        <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-label">Placement Fees Paid</div><div class="stat-value">₹2.4L</div><div class="stat-sub">This quarter</div></div>
+        <div class="stat-card"><div class="stat-icon">📄</div><div class="stat-label">Active Contract</div><div class="stat-value">Premium</div><div class="stat-sub">Renews: Mar 2025</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📈 Profiles → Hires Funnel</div></div>
+          <div class="card-body">
+            <div class="progress-row">
+              <div class="progress-label">Profiles Shared</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--brand)"></div></div>
+              <div class="progress-val">87</div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label">Shortlisted</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:65%;background:var(--brand-light)"></div></div>
+              <div class="progress-val">56</div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label">Interviewed</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:40%;background:var(--gold)"></div></div>
+              <div class="progress-val">35</div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label">Offers Given</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:18%;background:var(--accent)"></div></div>
+              <div class="progress-val">16</div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label">Joined</div>
+              <div class="progress-bar"><div class="progress-fill" style="width:13%;background:var(--accent)"></div></div>
+              <div class="progress-val">11</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💳 Recent Invoices</div></div>
+          <div class="card-body">
+            <table>
+              <thead><tr><th>Invoice</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>#INV-0041</td><td>3 Hires — Dec 2024</td><td>₹75,000</td><td><span class="badge badge-warn">Due</span></td></tr>
+                <tr><td>#INV-0038</td><td>Annual Premium Plan</td><td>₹48,000</td><td><span class="badge badge-green">Paid</span></td></tr>
+                <tr><td>#INV-0035</td><td>4 Hires — Nov 2024</td><td>₹1,00,000</td><td><span class="badge badge-green">Paid</span></td></tr>
+                <tr><td>#INV-0031</td><td>4 Hires — Oct 2024</td><td>₹1,00,000</td><td><span class="badge badge-green">Paid</span></td></tr>
+              </tbody>
+            </table>
+            <button class="btn btn-outline" style="margin-top:14px;width:100%">Download All Invoices</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: ANALYTICS ══ -->
+    <div class="panel" id="panel-analytics">
+      <div class="section-header">
+        <div class="section-title">Performance Analytics</div>
+        <select style="font-size:13px;padding:7px 12px"><option>Last 30 days</option><option>Last 90 days</option><option>This year</option></select>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📊 Applicants by Role</div></div>
+          <div class="card-body">
+            <div class="bar-chart">
+              <div class="bar-wrap"><div class="bar-val">34</div><div class="bar" style="height:110px"></div><div class="bar-label">ICD-10</div></div>
+              <div class="bar-wrap"><div class="bar-val">21</div><div class="bar accent" style="height:68px"></div><div class="bar-label">Billing</div></div>
+              <div class="bar-wrap"><div class="bar-val">32</div><div class="bar" style="height:103px"></div><div class="bar-label">Claims</div></div>
+              <div class="bar-wrap"><div class="bar-val">12</div><div class="bar accent" style="height:39px"></div><div class="bar-label">CPC</div></div>
+              <div class="bar-wrap"><div class="bar-val">8</div><div class="bar" style="height:26px"></div><div class="bar-label">HCC</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📍 Applicants by City</div></div>
+          <div class="card-body">
+            <div class="progress-row"><div class="progress-label">Hyderabad</div><div class="progress-bar"><div class="progress-fill" style="width:58%;background:var(--brand)"></div></div><div class="progress-val">51</div></div>
+            <div class="progress-row"><div class="progress-label">Bangalore</div><div class="progress-bar"><div class="progress-fill" style="width:35%;background:var(--accent)"></div></div><div class="progress-val">30</div></div>
+            <div class="progress-row"><div class="progress-label">Chennai</div><div class="progress-bar"><div class="progress-fill" style="width:27%;background:var(--gold)"></div></div><div class="progress-val">24</div></div>
+            <div class="progress-row"><div class="progress-label">Pune</div><div class="progress-bar"><div class="progress-fill" style="width:13%;background:var(--border-strong)"></div></div><div class="progress-val">11</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <div class="card-header"><div class="card-title">⏱ Time-to-Hire (avg. by role)</div></div>
+        <div class="card-body">
+          <div class="progress-row"><div class="progress-label">ICD-10 Coder</div><div class="progress-bar"><div class="progress-fill" style="width:55%;background:var(--accent)"></div></div><div class="progress-val">11 days</div></div>
+          <div class="progress-row"><div class="progress-label">Medical Billing</div><div class="progress-bar"><div class="progress-fill" style="width:75%;background:var(--gold)"></div></div><div class="progress-val">15 days</div></div>
+          <div class="progress-row"><div class="progress-label">Claims Exec</div><div class="progress-bar"><div class="progress-fill" style="width:40%;background:var(--accent)"></div></div><div class="progress-val">8 days</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: BD BILLING ══ -->
+    <div class="panel" id="panel-bd-billing">
+      <div class="section-header"><div class="section-title">Billing & Contract Details</div></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📄 Current Plan</div></div>
+          <div class="card-body">
+            <div style="text-align:center;padding:20px 0">
+              <div style="font-size:13px;color:var(--text-3);margin-bottom:6px">Active Plan</div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:800;color:var(--brand)">Premium</div>
+              <div style="font-size:14px;color:var(--text-2);margin:6px 0">₹48,000 / year</div>
+              <span class="badge badge-green" style="font-size:13px;padding:5px 14px">Active until March 2025</span>
+            </div>
+            <hr class="divider">
+            <div style="font-size:13px;color:var(--text-2)">
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span>Unlimited job postings</span><span>✅</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span>Mock interview access</span><span>✅</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span>Bulk notifications</span><span>✅</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0"><span>Placement fee rate</span><span><strong>₹25,000/hire</strong></span></div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;margin-top:14px">Renew Plan</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💰 Payment Summary (This Quarter)</div></div>
+          <div class="card-body">
+            <div class="stats-grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+              <div class="stat-card" style="padding:14px"><div class="stat-label">Total Billed</div><div class="stat-value" style="font-size:22px">₹2.48L</div></div>
+              <div class="stat-card" style="padding:14px"><div class="stat-label">Paid</div><div class="stat-value" style="font-size:22px;color:var(--accent)">₹2.00L</div></div>
+              <div class="stat-card" style="padding:14px"><div class="stat-label">Pending</div><div class="stat-value" style="font-size:22px;color:var(--warn)">₹75K</div></div>
+              <div class="stat-card" style="padding:14px"><div class="stat-label">Next Invoice</div><div class="stat-value" style="font-size:16px">Jan 1, 2025</div></div>
+            </div>
+            <button class="btn btn-outline" style="width:100%">📥 Download Invoice History</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: PIPELINE ══ -->
+    <div class="panel" id="panel-pipeline">
+      <div class="section-header"><div class="section-title">Hiring Pipeline (Kanban View)</div><select style="font-size:13px;padding:7px 12px"><option>All Roles</option><option>ICD-10 Coder</option></select></div>
+      <div class="pipeline" style="align-items:flex-start">
+        <div class="pipe-col" style="min-width:220px">
+          <div class="pipe-col-header">📨 Applied <span>34</span></div>
+          <div class="pipe-col-count" style="min-height:300px">
+            <div class="pipe-item"><div class="pipe-item-name">Priya Reddy</div><div class="pipe-item-role">ICD-10 Coder · Hyd · Score 92%</div></div>
+            <div class="pipe-item"><div class="pipe-item-name">Suresh Kumar</div><div class="pipe-item-role">Medical Billing · Blr</div></div>
+            <div class="pipe-item"><div class="pipe-item-name">Anita Devi</div><div class="pipe-item-role">Claims Exec · Chn</div></div>
+            <div class="pipe-item"><div class="pipe-item-name">Mohammed A</div><div class="pipe-item-role">ICD-10 Coder · Hyd</div></div>
+          </div>
+        </div>
+        <div class="pipe-col" style="min-width:220px">
+          <div class="pipe-col-header">⭐ Shortlisted <span>23</span></div>
+          <div class="pipe-col-count" style="min-height:300px">
+            <div class="pipe-item"><div class="pipe-item-name">Arun Kumar</div><div class="pipe-item-role">Medical Billing · Blr · Score 88%</div></div>
+            <div class="pipe-item"><div class="pipe-item-name">Deepa Varma</div><div class="pipe-item-role">ICD-10 Coder · Hyd</div></div>
+            <div class="pipe-item"><div class="pipe-item-name">Vijay Nair</div><div class="pipe-item-role">ICD-10 Coder · Score 85%</div></div>
+          </div>
+        </div>
+        <div class="pipe-col" style="min-width:220px">
+          <div class="pipe-col-header">🎙️ Mock Done <span>8</span></div>
+          <div class="pipe-col-count" style="min-height:300px">
+            <div class="pipe-item"><div class="pipe-item-name">Sneha Mehta</div><div class="pipe-item-role">Claims Exec · Score 79%</div></div>
+            <div class="pipe-item"><div class="pipe-item-name">Ravi Shankar</div><div class="pipe-item-role">Billing · Score 83%</div></div>
+          </div>
+        </div>
+        <div class="pipe-col" style="min-width:220px">
+          <div class="pipe-col-header">📅 HR Interview <span>5</span></div>
+          <div class="pipe-col-count" style="min-height:300px">
+            <div class="pipe-item"><div class="pipe-item-name">Priya Reddy</div><div class="pipe-item-role">Scheduled: Dec 18 · 10AM</div></div>
+            <div class="pipe-item"><div class="pipe-item-name">Kaveri S</div><div class="pipe-item-role">Scheduled: Dec 19 · 2PM</div></div>
+          </div>
+        </div>
+        <div class="pipe-col" style="min-width:220px">
+          <div class="pipe-col-header">✅ Offered <span>3</span></div>
+          <div class="pipe-col-count" style="min-height:300px">
+            <div class="pipe-item"><div class="pipe-item-name">Ramesh T</div><div class="pipe-item-role">Accepted ✅ · Joining Jan 6</div></div>
+            <div class="pipe-item"><div class="pipe-item-name">Lakshmi P</div><div class="pipe-item-role">Pending Response ⏳</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: PROFILE ══ -->
+    <div class="panel" id="panel-profile">
+      <div class="section-header"><div class="section-title">Company Profile</div><button class="btn btn-primary">Save Changes</button></div>
+      <div class="card">
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-group"><label>Company Name</label><input value="HealthInfo India Pvt Ltd"></div>
+            <div class="form-group"><label>Industry</label><select><option selected>Healthcare / RCM</option></select></div>
+            <div class="form-group"><label>Company Size</label><select><option>51–200 employees</option></select></div>
+            <div class="form-group"><label>Headquarters</label><input value="Hyderabad, Telangana"></div>
+            <div class="form-group full"><label>About Company</label><textarea>HealthInfo India is a leading Revenue Cycle Management company based in Hyderabad, specializing in medical coding, billing, and claims processing for US healthcare clients.</textarea></div>
+            <div class="form-group"><label>Website</label><input value="https://healthinfoindia.com"></div>
+            <div class="form-group"><label>Contact Email</label><input value="hr@healthinfoindia.com"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PANEL: TEAM ══ -->
+    <div class="panel" id="panel-team">
+      <div class="section-header"><div class="section-title">Team Members</div><button class="btn btn-primary">+ Add Member</button></div>
+      <div class="card">
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Added</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><div class="avatar-row"><div class="avatar">KH</div><div><div class="avatar-name">Kavitha HR</div></div></div></td><td><span class="badge badge-blue">HR Manager</span></td><td>kavitha@healthinfo.com</td><td>Oct 1</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:12px">Edit</button></td></tr>
+              <tr><td><div class="avatar-row"><div class="avatar">RH</div><div><div class="avatar-name">Rajan HR</div></div></div></td><td><span class="badge badge-blue">HR Executive</span></td><td>rajan@healthinfo.com</td><td>Oct 15</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:12px">Edit</button></td></tr>
+              <tr><td><div class="avatar-row"><div class="avatar">SA</div><div><div class="avatar-name">Suresh Admin</div></div></div></td><td><span class="badge badge-gold">Company Admin</span></td><td>suresh@healthinfo.com</td><td>Sep 20</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:12px">Edit</button></td></tr>
+              <tr><td><div class="avatar-row"><div class="avatar">BD</div><div><div class="avatar-name">BD Lead</div></div></div></td><td><span class="badge badge-green">BD Manager</span></td><td>bd@healthinfo.com</td><td>Nov 1</td><td><button class="btn btn-outline" style="padding:4px 10px;font-size:12px">Edit</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<!-- ══ MODAL: POST JOB ══ -->
+<div class="modal-backdrop" id="postJobModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Post New Job</div>
+      <button class="modal-close" onclick="closeModal('postJobModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Job Title *</label><input placeholder="e.g. Medical Coder — ICD-10, CPT"></div>
+        <div class="form-group"><label>Role Category *</label>
+          <select>
+            <option>Medical Coding</option><option>Medical Billing</option>
+            <option>Claims Processing</option><option>Revenue Cycle Management</option>
+            <option>HCC Coding</option><option>CPC Certified</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Location *</label>
+          <select><option>Hyderabad</option><option>Bangalore</option><option>Chennai</option><option>Remote</option></select>
+        </div>
+        <div class="form-group"><label>Experience Required</label>
+          <select><option>Fresher (0 yrs)</option><option>0–1 year</option><option>1–3 years</option><option>3–5 years</option><option>5+ years</option></select>
+        </div>
+        <div class="form-group"><label>Salary Range (LPA)</label><input placeholder="e.g. 2.5 – 4.5"></div>
+        <div class="form-group"><label>Number of Openings</label><input type="number" value="3"></div>
+        <div class="form-group"><label>Application Deadline</label><input type="date"></div>
+        <div class="form-group full"><label>Job Description *</label><textarea placeholder="Describe responsibilities, requirements, certifications needed..."></textarea></div>
+        <div class="form-group full"><label>Required Skills (comma separated)</label><input placeholder="ICD-10-CM, CPT Coding, CPC, Medical Terminology, AHIMA"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('postJobModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="postJob()">📤 Post Job Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: INVITE ══ -->
+<div class="modal-backdrop" id="inviteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📅 Send Interview Invitation</div>
+      <button class="modal-close" onclick="closeModal('inviteModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--accent-pale);border:1px solid var(--accent);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#00836c;font-weight:500">
+        ✅ Sending invitation to: <strong id="inviteNames">Priya Reddy, Arun Kumar, Vijay Nair</strong>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>Interview Date *</label><input type="date"></div>
+        <div class="form-group"><label>Time *</label><input type="time" value="10:00"></div>
+        <div class="form-group"><label>Mode *</label><select><option>Video — Google Meet</option><option>Video — Zoom</option><option>In-Person</option><option>Telephonic</option></select></div>
+        <div class="form-group"><label>Duration</label><select><option>30 minutes</option><option>45 minutes</option><option>1 hour</option></select></div>
+        <div class="form-group full"><label>Meeting Link / Address</label><input placeholder="https://meet.google.com/..."></div>
+        <div class="form-group full"><label>Additional Notes</label><textarea placeholder="Any documents to bring, dress code, parking info..."></textarea></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <label style="display:flex;align-items:center;gap:5px;font-weight:400;font-size:13px;cursor:pointer"><input type="checkbox" checked> Send Email</label>
+        <label style="display:flex;align-items:center;gap:5px;font-weight:400;font-size:13px;cursor:pointer"><input type="checkbox" checked> Send WhatsApp</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('inviteModal')">Cancel</button>
+      <button class="btn btn-success" onclick="sendInvite()">📤 Send Invitation to All</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: ADD QUESTION ══ -->
+<div class="modal-backdrop" id="addQModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ Add Interview Question</div>
+      <button class="modal-close" onclick="closeModal('addQModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Role</label><select><option>ICD-10 Coding</option><option>Medical Billing</option><option>Claims Processing</option></select></div>
+        <div class="form-group"><label>Difficulty</label><select><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+        <div class="form-group"><label>Type</label><select><option>Technical</option><option>Practical Case</option><option>Compliance</option><option>General HR</option></select></div>
+        <div class="form-group"><label>Question Weight (Score %)</label><input type="number" value="10"></div>
+        <div class="form-group full"><label>Question *</label><textarea placeholder="Enter your interview question..."></textarea></div>
+        <div class="form-group full"><label>Expected Answer / Keywords (for AI scoring)</label><textarea placeholder="Key points the candidate should mention..."></textarea></div>
+      </div>
+      <div style="background:var(--brand-pale);border-radius:8px;padding:10px 14px;margin-top:8px;font-size:12px;color:var(--brand)">
+        🤖 This question will be AI-rephrased before each interview session to prevent leakage.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addQModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addQuestion()">Add Question</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const candidates = [
+  { init:'PR', name:'Priya Reddy', edu:'B.Pharm', city:'Hyderabad', role:'ICD-10 Coder', score:92, skills:['ICD-10-CM','CPT','CPC','AHIMA'], selected:false },
+  { init:'AK', name:'Arun Kumar', edu:'DMLT', city:'Bangalore', role:'Medical Billing', score:88, skills:['Medical Billing','AR Follow-up','Denial Mgmt'], selected:false },
+  { init:'SM', name:'Sneha Mehta', edu:'Life Science', city:'Chennai', role:'Claims Exec', score:79, skills:['Claims Processing','ICD-10','EOB'], selected:false },
+  { init:'VN', name:'Vijay Nair', edu:'B.Pharm', city:'Hyderabad', role:'ICD-10 Coder', score:85, skills:['ICD-10-CM','HCC Coding','CPC'], selected:false },
+  { init:'DP', name:'Deepa Pillai', edu:'Life Science', city:'Chennai', role:'Medical Billing', score:76, skills:['Medical Billing','HCPCS','Modifiers'], selected:false },
+  { init:'RS', name:'Ravi Shankar', edu:'B.Pharm', city:'Bangalore', role:'Claims Exec', score:83, skills:['Claims Processing','CPT','ICD-10'], selected:false },
+];
+
+function renderCandidates() {
+  const grid = document.getElementById('candidateGrid');
+  grid.innerHTML = candidates.map((c, i) => `
+    <div class="cand-card ${c.selected ? 'selected' : ''}" id="cand-${i}">
+      <div class="select-check ${c.selected ? 'checked' : ''}" onclick="toggleCand(${i})">${c.selected ? '✓' : ''}</div>
+      <div class="cand-card-header">
+        <div class="cand-avatar">${c.init}</div>
+        <div>
+          <div class="cand-name">${c.name}</div>
+          <div class="cand-role">${c.edu} · ${c.city}</div>
+        </div>
+        <div class="cand-score ${c.score>=85?'high':c.score>=75?'mid':''}">${c.score}%</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text-3);margin-bottom:5px">Applied for: <strong style="color:var(--text-2)">${c.role}</strong></div>
+        <div class="score-bar"><div class="score-fill ${c.score>=85?'accent':''}" style="width:${c.score}%"></div></div>
+        <div style="font-size:11px;color:var(--text-3);margin-top:3px">AI Interview Score</div>
+      </div>
+      <div class="cand-skills">${c.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+      <div class="cand-actions">
+        <button class="btn btn-success" style="flex:1;padding:6px;font-size:12px" onclick="openModal('inviteModal')">📅 Invite</button>
+        <button class="btn btn-outline" style="padding:6px 10px;font-size:12px">📄 Profile</button>
+        <button class="btn btn-outline" style="padding:6px 10px;font-size:12px">🎙️ View Interview</button>
+      </div>
+    </div>
+  `).join('');
+  updateSelBar();
+}
+
+function toggleCand(i) {
+  candidates[i].selected = !candidates[i].selected;
+  renderCandidates();
+}
+
+function clearSelection() {
+  candidates.forEach(c => c.selected = false);
+  renderCandidates();
+}
+
+function updateSelBar() {
+  const sel = candidates.filter(c => c.selected).length;
+  const bar = document.getElementById('selectionBar');
+  document.getElementById('selCount').textContent = sel + ' selected';
+  bar.classList.toggle('visible', sel > 0);
+}
+
+function showPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('active');
+
+  const titles = {
+    'overview':'Dashboard Overview','jobs':'Job Postings','candidates':'Candidate Pool',
+    'interviews':'AI Mock Interviews','questions':'Interview Questions','notify':'Send Notifications',
+    'pipeline':'Hiring Pipeline','profile':'Company Profile','team':'Team Members',
+    'analytics':'Performance Analytics','hr-dashboard':'HR Dashboard',
+    'bd-dashboard':'BD Dashboard','bd-billing':'Billing & Invoices'
+  };
+  document.getElementById('topbar-title').textContent = titles[id] || 'Dashboard';
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  if (id === 'candidates') renderCandidates();
+}
+
+function switchRole(role, btn) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('nav-admin').style.display = 'none';
+  document.getElementById('nav-hr').style.display = 'none';
+  document.getElementById('nav-bd').style.display = 'none';
+  document.getElementById('nav-' + role).style.display = 'block';
+  const labels = { admin:'Company Admin', hr:'HR Manager', bd:'BD Manager' };
+  document.getElementById('role-label').textContent = labels[role];
+
+  if (role === 'hr') showPanel('hr-dashboard', null);
+  else if (role === 'bd') showPanel('bd-dashboard', null);
+  else showPanel('overview', null);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function postJob() { closeModal('postJobModal'); toast('✅ Job posted successfully on VettedRx!', 'success'); }
+function sendInvite() { closeModal('inviteModal'); toast('📧 Interview invitations sent via Email & WhatsApp!', 'success'); }
+function sendNotif() { toast('📤 Message sent to 3 candidates successfully!', 'success'); }
+function addQuestion() { closeModal('addQModal'); toast('✅ Question added to the bank!', 'success'); }
+
+async function doLogout(){const {createClient}=supabase;const db=createClient("https://clabbyimqpytnpxdrujn.supabase.co","sb_publishable_z1qrXiZ4CMxt3yPb7zlkaQ_dkPM7A-w");await db.auth.signOut();window.location.href="/company/login.html";}function toggleCheck(el) {
+  el.classList.toggle('checked');
+  el.textContent = el.classList.contains('checked') ? '✓' : '';
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/company/auth-role.js"></script>
+
+<!-- AI Chat Widget -->
+<style>
+#chatBtn { position: fixed; bottom: 24px; right: 24px; width: 60px; height: 60px; background: linear-gradient(135deg, #2ECC9A, #00B0A2); border: none; border-radius: 50%; cursor: pointer; font-size: 28px; box-shadow: 0 4px 20px rgba(46,204,154,0.4); z-index: 9999; transition: transform 0.2s; }
+#chatBtn:hover { transform: scale(1.1); }
+#chatBox { position: fixed; bottom: 100px; right: 24px; width: 360px; height: 500px; background: #111; border: 1px solid #222; border-radius: 20px; display: none; flex-direction: column; z-index: 9999; box-shadow: 0 8px 40px rgba(0,0,0,0.5); overflow: hidden; }
+#chatBox.open { display: flex; }
+#chatHeader { background: linear-gradient(135deg, #2ECC9A, #00B0A2); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+#chatHeader h4 { color: #001A18; font-size: 15px; font-weight: 700; margin: 0; }
+#chatHeader span { color: #001A18; font-size: 11px; opacity: 0.8; }
+#closeChat { background: none; border: none; color: #001A18; font-size: 20px; cursor: pointer; }
+#chatMessages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+.msg.bot { background: #1a1a1a; color: #ccc; align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg.user { background: #2ECC9A; color: #001A18; align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 600; }
+.typing { background: #1a1a1a; color: #666; align-self: flex-start; padding: 10px 14px; border-radius: 14px; font-size: 13px; }
+#chatInput { display: flex; padding: 12px; border-top: 1px solid #222; gap: 8px; }
+#chatInput input { flex: 1; background: #1a1a1a; border: 1px solid #333; border-radius: 10px; padding: 10px 14px; color: #fff; font-size: 13px; outline: none; }
+#chatInput button { background: #2ECC9A; border: none; border-radius: 10px; padding: 10px 16px; color: #001A18; font-weight: 700; cursor: pointer; font-size: 13px; }
+</style>
+
+<button id="chatBtn" onclick="toggleChat()" title="AI Support">🤖</button>
+
+<div id="chatBox">
+  <div id="chatHeader">
+    <div>
+      <h4>VettedRx AI Support</h4>
+      <span>● Online — Replies instantly</span>
+    </div>
+    <button id="closeChat" onclick="toggleChat()">✕</button>
+  </div>
+  <div id="chatMessages">
+    <div class="msg bot">👋 Hello! I am VettedRx AI Support. How can I help you today?<br><br>You can ask me about:<br>• Posting jobs<br>• Candidate search<br>• Subscription plans<br>• Interview scheduling</div>
+  </div>
+  <div id="chatInput">
+    <input type="text" id="userMsg" placeholder="Type your question..." onkeydown="if(event.key==='Enter') sendMsg()">
+    <button onclick="sendMsg()">Send</button>
+  </div>
+</div>
+
+<script>
+function toggleChat() {
+  document.getElementById('chatBox').classList.toggle('open');
+}
+
+const SYSTEM_PROMPT = `You are VettedRx AI Support, a helpful assistant for companies using VettedRx platform. VettedRx is a Healthcare RCM and Medical Coding job platform based in Hyderabad, India.
+
+Key information about VettedRx:
+- Helps companies find pre-vetted Healthcare RCM and Medical Coding candidates
+- Services: Job posting, AI-powered candidate matching, resume screening, AI mock interviews, interview scheduling
+- All candidates are from Hyderabad and nearby areas
+- Contact WhatsApp: 7997038355, Email: info@vettedrx.online
+- Company dashboard features: Post jobs, view candidates, schedule interviews, manage applications
+- Subscription plans available for companies
+
+Instructions:
+- Answer confidently about VettedRx services
+- Be professional and concise
+- Reply in English
+- If the question is too specific, personal, or requires human intervention, end your reply with: CONNECT_TEAM`;
+
+const chatHistory = [];
+
+async function sendMsg() {
+  const input = document.getElementById('userMsg');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  const messages = document.getElementById('chatMessages');
+  messages.innerHTML += '<div class="msg user">' + msg + '</div>';
+  messages.innerHTML += '<div class="typing" id="typing">typing...</div>';
+  messages.scrollTop = messages.scrollHeight;
+
+  chatHistory.push({ role: 'user', content: msg });
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: chatHistory })
+    });
+
+    const data = await response.json();
+    const reply = data.reply || data.content?.[0]?.text || "CONNECT_TEAM";
+    chatHistory.push({ role: 'assistant', content: reply });
+
+    document.getElementById('typing').remove();
+
+    if (reply.includes('CONNECT_TEAM')) {
+      const cleanReply = reply.replace('CONNECT_TEAM', '');
+      messages.innerHTML += '<div class="msg bot">' + cleanReply + '<br><br>Connecting you to our team... <a href="https://wa.me/917997038355" target="_blank" style="color:#2ECC9A;font-weight:700;">Click here to chat on WhatsApp</a></div>';
+    } else {
+      messages.innerHTML += '<div class="msg bot">' + reply + '</div>';
+    }
+    messages.scrollTop = messages.scrollHeight;
+  } catch(e) {
+    document.getElementById('typing').remove();
+    messages.innerHTML += '<div class="msg bot">Connecting you to our team... <a href="https://wa.me/917997038355" target="_blank" style="color:#2ECC9A;font-weight:700;">Click here to chat on WhatsApp</a></div>';
+    messages.scrollTop = messages.scrollHeight;
+  }
+}
+</script>
+</body>
+</html>

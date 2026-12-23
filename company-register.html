@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Registration — VettedRx</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{--teal:#00C9B8;--teal-dark:#00a89a;--bg:#0A1A2A;--bg2:#0F2236;--border:#1A3352;--text:#ffffff;--text-dim:#8BA7C7;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;max-width:560px;width:100%;padding:36px;}
+  h1{font-size:24px;margin-bottom:6px;}
+  .sub{color:var(--text-dim);font-size:14px;margin-bottom:28px;}
+  .section-label{font-size:12px;text-transform:uppercase;letter-spacing:0.6px;color:var(--teal);margin:20px 0 10px;font-weight:700;}
+  .field{margin-bottom:14px;}
+  label{display:block;font-size:13px;color:var(--text-dim);margin-bottom:5px;}
+  input{width:100%;padding:11px 13px;border-radius:8px;border:1px solid var(--border);background:#0A1A2A;color:#fff;font-size:14px;outline:none;}
+  input:focus{border-color:var(--teal);}
+  .row2{display:flex;gap:12px;}
+  .row2 .field{flex:1;}
+  button{width:100%;margin-top:10px;background:var(--teal);color:#001A18;border:none;padding:13px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;}
+  button:hover{background:var(--teal-dark);}
+  button:disabled{opacity:0.6;cursor:not-allowed;}
+  .msg{margin-top:16px;padding:12px 14px;border-radius:8px;font-size:13px;display:none;}
+  .msg.success{background:rgba(0,201,184,0.12);border:1px solid var(--teal);color:var(--teal);display:block;}
+  .msg.error{background:rgba(225,112,85,0.12);border:1px solid #e17055;color:#e17055;display:block;}
+  .req{color:#e17055;}
+  a{color:var(--teal);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Company Registration</h1>
+  <div class="sub">Create your company account on VettedRx</div>
+
+  <form id="companyForm">
+    <div class="section-label">Company Details</div>
+    <div class="field"><label>Company Name <span class="req">*</span></label><input type="text" name="companyName" required></div>
+    <div class="row2">
+      <div class="field"><label>GST Number</label><input type="text" name="gstNumber"></div>
+      <div class="field"><label>Industry</label><input type="text" name="industry" placeholder="e.g. Healthcare, RCM"></div>
+    </div>
+    <div class="field"><label>Address</label><input type="text" name="address"></div>
+    <div class="row2">
+      <div class="field"><label>City</label><input type="text" name="city"></div>
+      <div class="field"><label>State</label><input type="text" name="state"></div>
+    </div>
+    <div class="field"><label>Website</label><input type="text" name="website" placeholder="https://"></div>
+
+    <div class="section-label">HR / Admin Contact (used for login)</div>
+    <div class="field"><label>Full Name <span class="req">*</span></label><input type="text" name="fullName" required></div>
+    <div class="row2">
+      <div class="field"><label>Work Email <span class="req">*</span></label><input type="email" name="email" required></div>
+      <div class="field"><label>Phone</label><input type="text" name="phone"></div>
+    </div>
+    <div class="field"><label>Designation</label><input type="text" name="designation" placeholder="e.g. HR Manager, Founder"></div>
+    <div class="row2">
+      <div class="field"><label>Password <span class="req">*</span></label><input type="password" name="password" minlength="6" required></div>
+      <div class="field"><label>Confirm Password <span class="req">*</span></label><input type="password" name="confirmPassword" minlength="6" required></div>
+    </div>
+
+    <button type="submit" id="submitBtn">Register Company →</button>
+    <div class="msg" id="msgBox"></div>
+  </form>
+</div>
+
+<script>
+const { createClient } = supabase;
+const db = createClient("https://clabbyimqpytnpxdrujn.supabase.co","sb_publishable_z1qrXiZ4CMxt3yPb7zlkaQ_dkPM7A-w");
+
+document.getElementById("companyForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const form = e.target;
+  const btn = document.getElementById("submitBtn");
+  const msgBox = document.getElementById("msgBox");
+  msgBox.className = "msg"; msgBox.style.display = "none";
+
+  const fd = new FormData(form);
+  const password = fd.get("password");
+  const confirmPassword = fd.get("confirmPassword");
+  const email = fd.get("email").trim().toLowerCase();
+
+  if(password !== confirmPassword){
+    msgBox.textContent = "⚠ Password and Confirm Password do not match.";
+    msgBox.className = "msg error";
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = "Registering…";
+
+  try{
+    const { error: authError } = await db.auth.signUp({ email: email, password: password });
+    if(authError) throw new Error("Account creation failed: " + authError.message);
+
+    const { data: companyRow, error: companyError } = await db.from("companies").insert([{
+      company_name: fd.get("companyName"),
+      gst_number: fd.get("gstNumber") || null,
+      address: fd.get("address") || null,
+      city: fd.get("city") || null,
+      state: fd.get("state") || null,
+      website: fd.get("website") || null,
+      industry: fd.get("industry") || null,
+      status: "active"
+    }]).select().single();
+    if(companyError) throw new Error("Company save failed: " + companyError.message);
+
+    const { error: hrError } = await db.from("hr_users").insert([{
+      company_id: companyRow.id,
+      full_name: fd.get("fullName"),
+      email: email,
+      phone: fd.get("phone") || null,
+      designation: fd.get("designation") || null,
+      role: "admin",
+      is_active: true
+    }]);
+    if(hrError) throw new Error("HR user save failed: " + hrError.message);
+
+    msgBox.textContent = "✓ Registration successful! You can now log in.";
+    msgBox.className = "msg success";
+    form.reset();
+  } catch(err){
+    console.error("Company registration error:", err);
+    msgBox.textContent = "⚠ " + err.message;
+    msgBox.className = "msg error";
+  } finally {
+    btn.disabled = false; btn.textContent = "Register Company →";
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VettedRx - HR Interview Setup</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Inter, sans-serif; background: #0a0a0a; color: #fff; min-height: 100vh; }
+.topbar { background: #111; border-bottom: 1px solid #222; padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-size: 20px; font-weight: 800; color: #2ECC9A; }
+.back { background: none; border: 1px solid #333; color: #aaa; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; text-decoration: none; }
+.container { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+.page-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.page-title span { color: #2ECC9A; }
+.subtitle { color: #888; font-size: 14px; margin-bottom: 32px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 32px; border-bottom: 1px solid #222; padding-bottom: 0; }
+.tab { padding: 12px 24px; border: none; background: none; color: #666; font-size: 14px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+.tab.active { color: #2ECC9A; border-bottom-color: #2ECC9A; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.card { background: #111; border: 1px solid #222; border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+.card h3 { font-size: 16px; font-weight: 700; margin-bottom: 20px; color: #fff; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { margin-bottom: 16px; }
+.field label { font-size: 13px; color: #aaa; display: block; margin-bottom: 6px; }
+.field input, .field select, .field textarea { width: 100%; padding: 12px; border: 1px solid #333; border-radius: 8px; background: #1a1a1a; color: #fff; font-size: 14px; outline: none; font-family: Inter, sans-serif; }
+.field textarea { resize: vertical; min-height: 100px; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: #2ECC9A; }
+.btn { padding: 12px 24px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: #2ECC9A; color: #001A18; }
+.btn-primary:hover { background: #00B0A2; }
+.btn-secondary { background: #1a1a1a; color: #aaa; border: 1px solid #333; }
+.questions-list { list-style: none; margin-bottom: 16px; }
+.questions-list li { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #ccc; }
+.questions-list li button { background: none; border: none; color: #E8624A; cursor: pointer; font-size: 16px; }
+.add-q { display: flex; gap: 8px; }
+.add-q input { flex: 1; padding: 12px; border: 1px solid #333; border-radius: 8px; background: #1a1a1a; color: #fff; font-size: 14px; outline: none; }
+.results-table { width: 100%; border-collapse: collapse; }
+.results-table th { text-align: left; padding: 12px 16px; font-size: 12px; color: #666; text-transform: uppercase; border-bottom: 1px solid #222; }
+.results-table td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid #1a1a1a; }
+.score { font-weight: 700; }
+.score.high { color: #2ECC9A; }
+.score.mid { color: #F2B84B; }
+.score.low { color: #E8624A; }
+.badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.badge.pending { background: rgba(242,184,75,0.15); color: #F2B84B; }
+.badge.selected { background: rgba(46,204,154,0.15); color: #2ECC9A; }
+.badge.rejected { background: rgba(232,98,74,0.15); color: #E8624A; }
+.video-link { color: #7B68EE; text-decoration: none; font-size: 13px; }
+.video-link:hover { text-decoration: underline; }
+.select-btn { background: #2ECC9A; color: #001A18; border: none; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.reject-btn { background: none; border: 1px solid #E8624A; color: #E8624A; border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 6px; }
+.success-msg { background: rgba(46,204,154,0.1); border: 1px solid #2ECC9A; color: #2ECC9A; padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; display: none; }
+.empty { text-align: center; padding: 40px; color: #555; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo">VettedRx — HR Interview Setup</div>
+  <a href="/company/dashboard.html" class="back">← Back to Dashboard</a>
+</div>
+
+<div class="container">
+  <div class="page-title">🎙️ <span>Interview Setup</span></div>
+  <div class="subtitle">Schedule interviews, add AI questions, and review candidate results</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('schedule', this)">📅 Schedule Interview</button>
+    <button class="tab" onclick="switchTab('questions', this)">❓ AI Questions</button>
+    <button class="tab" onclick="switchTab('results', this)">📊 Interview Results</button>
+  </div>
+
+  <!-- Tab 1: Schedule -->
+  <div class="tab-content active" id="tab-schedule">
+    <div class="card">
+      <h3>📅 Schedule New Interview</h3>
+      <div class="success-msg" id="scheduleSuccess">✓ Interview scheduled successfully!</div>
+      <div class="grid2">
+        <div class="field">
+          <label>Candidate Name *</label>
+          <input type="text" id="candidateName" placeholder="e.g. Priya Reddy">
+        </div>
+        <div class="field">
+          <label>Candidate Email *</label>
+          <input type="email" id="candidateEmail" placeholder="candidate@email.com">
+        </div>
+        <div class="field">
+          <label>Candidate WhatsApp *</label>
+          <input type="tel" id="candidatePhone" placeholder="+91 9999999999">
+        </div>
+        <div class="field">
+          <label>Job Position *</label>
+          <select id="jobPosition">
+            <option value="">Select Position</option>
+            <option>Medical Coder – ICD-10</option>
+            <option>Medical Billing Analyst</option>
+            <option>AR Analyst – Denial Management</option>
+            <option>Claims Processing Executive</option>
+            <option>Prior Authorization Specialist</option>
+            <option>Eligibility Verification Specialist</option>
+            <option>Credentialing Specialist</option>
+            <option>Medical Transcriptionist</option>
+            <option>Charge Entry Specialist</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Interview Date *</label>
+          <input type="date" id="interviewDate">
+        </div>
+        <div class="field">
+          <label>Interview Time *</label>
+          <input type="time" id="interviewTime">
+        </div>
+      </div>
+      <div class="field">
+        <label>Special Instructions (optional)</label>
+        <textarea id="instructions" placeholder="Any special notes for the candidate or AI interviewer..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="scheduleInterview()">📅 Schedule Interview</button>
+    </div>
+
+    <div class="card">
+      <h3>📋 Upcoming Interviews</h3>
+      <div id="upcomingList"><div class="empty">Loading...</div></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Questions -->
+  <div class="tab-content" id="tab-questions">
+    <div class="card">
+      <h3>❓ Add Interview Questions for AI</h3>
+      <div class="field">
+        <label>Select Job Position</label>
+        <select id="qJobPosition" onchange="loadQuestions()">
+          <option value="">Select Position</option>
+          <option>Medical Coder – ICD-10</option>
+          <option>Medical Billing Analyst</option>
+          <option>AR Analyst – Denial Management</option>
+          <option>Claims Processing Executive</option>
+          <option>Prior Authorization Specialist</option>
+          <option>Eligibility Verification Specialist</option>
+          <option>Credentialing Specialist</option>
+          <option>Medical Transcriptionist</option>
+          <option>Charge Entry Specialist</option>
+        </select>
+      </div>
+      <div class="success-msg" id="questionSuccess">✓ Questions saved successfully!</div>
+      <ul class="questions-list" id="questionsList"></ul>
+      <div class="add-q">
+        <input type="text" id="newQuestion" placeholder="Type a new interview question..." onkeydown="if(event.key==='Enter') addQuestion()">
+        <button class="btn btn-primary" onclick="addQuestion()">+ Add</button>
+      </div>
+      <br>
+      <button class="btn btn-primary" onclick="saveQuestions()">💾 Save Questions</button>
+    </div>
+  </div>
+
+  <!-- Tab 3: Results -->
+  <div class="tab-content" id="tab-results">
+    <div class="card">
+      <h3>📊 AI Interview Results</h3>
+      <div id="resultsList">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Position</th>
+              <th>Date</th>
+              <th>Score</th>
+              <th>Video</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody">
+            <tr><td colspan="7" style="text-align:center;padding:40px;color:#555;">Loading results...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createClient } = supabase;
+const db = createClient('https://clabbyimqpytnpxdrujn.supabase.co', 'sb_publishable_z1qrXiZ4CMxt3yPb7zlkaQ_dkPM7A-w');
+
+let questions = [];
+
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  el.classList.add('active');
+  if (tab === 'schedule') loadUpcoming();
+  if (tab === 'results') loadResults();
+}
+
+async function scheduleInterview() {
+  const name = document.getElementById('candidateName').value.trim();
+  const email = document.getElementById('candidateEmail').value.trim();
+  const phone = document.getElementById('candidatePhone').value.trim();
+  const position = document.getElementById('jobPosition').value;
+  const date = document.getElementById('interviewDate').value;
+  const time = document.getElementById('interviewTime').value;
+  const instructions = document.getElementById('instructions').value;
+
+  if (!name || !email || !position || !date || !time) {
+    alert('Please fill all required fields!');
+    return;
+  }
+
+  const { data: { user } } = await db.auth.getUser();
+
+  const { error } = await db.from('interview_sessions').insert([{
+    candidate_name: name,
+    candidate_email: email,
+    candidate_phone: phone,
+    job_title: position,
+    scheduled_at: date + 'T' + time,
+    instructions: instructions,
+    status: 'scheduled',
+    company_id: user?.id
+  }]);
+
+  if (error) { alert('Error: ' + error.message); return; }
+
+  document.getElementById('scheduleSuccess').style.display = 'block';
+  setTimeout(() => document.getElementById('scheduleSuccess').style.display = 'none', 3000);
+
+  document.getElementById('candidateName').value = '';
+  document.getElementById('candidateEmail').value = '';
+  document.getElementById('candidatePhone').value = '';
+  document.getElementById('jobPosition').value = '';
+  document.getElementById('interviewDate').value = '';
+  document.getElementById('interviewTime').value = '';
+  document.getElementById('instructions').value = '';
+  loadUpcoming();
+}
+
+async function loadUpcoming() {
+  const { data } = await db.from('interview_sessions').select('*').eq('status', 'scheduled').order('scheduled_at');
+  const list = document.getElementById('upcomingList');
+  if (!data || data.length === 0) { list.innerHTML = '<div class="empty">No upcoming interviews scheduled</div>'; return; }
+  list.innerHTML = data.map(i => {
+    const dt = new Date(i.scheduled_at);
+    return '<div style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;padding:16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">' +
+      '<div><div style="font-weight:700;margin-bottom:4px;">' + i.candidate_name + '</div>' +
+      '<div style="font-size:13px;color:#888;">' + i.job_title + ' · ' + dt.toLocaleDateString() + ' at ' + dt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + '</div></div>' +
+      '<span style="background:rgba(46,204,154,0.15);color:#2ECC9A;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;">Scheduled</span></div>';
+  }).join('');
+}
+
+function loadQuestions() {
+  const pos = document.getElementById('qJobPosition').value;
+  if (!pos) return;
+  const saved = localStorage.getItem('questions_' + pos);
+  questions = saved ? JSON.parse(saved) : [];
+  renderQuestions();
+}
+
+function renderQuestions() {
+  const list = document.getElementById('questionsList');
+  if (questions.length === 0) { list.innerHTML = '<li style="color:#555;border:none;">No questions added yet</li>'; return; }
+  list.innerHTML = questions.map((q, i) => '<li>' + q + '<button onclick="removeQuestion(' + i + ')">✕</button></li>').join('');
+}
+
+function addQuestion() {
+  const input = document.getElementById('newQuestion');
+  const q = input.value.trim();
+  if (!q) return;
+  questions.push(q);
+  input.value = '';
+  renderQuestions();
+}
+
+function removeQuestion(i) {
+  questions.splice(i, 1);
+  renderQuestions();
+}
+
+function saveQuestions() {
+  const pos = document.getElementById('qJobPosition').value;
+  if (!pos) { alert('Please select a position first!'); return; }
+  localStorage.setItem('questions_' + pos, JSON.stringify(questions));
+  document.getElementById('questionSuccess').style.display = 'block';
+  setTimeout(() => document.getElementById('questionSuccess').style.display = 'none', 3000);
+}
+
+async function loadResults() {
+  const { data } = await db.from("interview_sessions").select("*").not("score", "is", null).order("scheduled_at", { ascending: false });
+  const tbody = document.getElementById("resultsBody");
+  if (!data || data.length === 0) {
+    tbody.innerHTML = "<tr><td colspan=\"7\" style=\"text-align:center;padding:40px;color:#555;\">No interview results yet</td></tr>";
+    return;
+  }
+  let rows = "";
+  data.forEach(function(r) {
+    const scoreClass = r.score >= 80 ? "high" : r.score >= 60 ? "mid" : "low";
+    const statusClass = r.status === "selected" ? "selected" : r.status === "rejected" ? "rejected" : "pending";
+    const dt = new Date(r.scheduled_at).toLocaleDateString();
+    const videoCell = r.video_url ? "<a href=\"" + r.video_url + "\" target=\"_blank\" class=\"video-link\">▶ Watch</a>" : "<span style=\"color:#555;\">Not available</span>";
+    const actionCell = (r.status === "scheduled" || r.status === "completed") ?
+      "<button class=\"select-btn\" onclick=\"updateStatus('" + r.id + "', 'selected')\">✓ Select</button>" +
+      "<button class=\"reject-btn\" onclick=\"updateStatus('" + r.id + "', 'rejected')\">✕</button>" : "—";
+    rows += "<tr><td><strong>" + r.candidate_name + "</strong><br><span style=\"color:#888;font-size:12px;\">" + r.candidate_email + "</span></td>" +
+      "<td>" + r.job_title + "</td><td>" + dt + "</td>" +
+      "<td><span class=\"score " + scoreClass + "\">" + r.score + "%</span></td>" +
+      "<td>" + videoCell + "</td>" +
+      "<td><span class=\"badge " + statusClass + "\">" + r.status + "</span></td>" +
+      "<td>" + actionCell + "</td></tr>";
+  });
+  tbody.innerHTML = rows;
+}
+
+async function updateStatus(id, status) {
+  await db.from('interview_sessions').update({ status }).eq('id', id);
+  loadResults();
+}
+
+loadUpcoming();
+</script>
+</body>
+</html>

@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+  FEATURE: VettedRx Premium Plans Page
+  VERSION: 2.0 — Finalized subscription tiers
+  SCALE TARGET: 200,000 daily users
+  
+  FEATURE NOTES:
+  - Three subscription tiers: Silver (Member), Gold (Pro), Diamond
+  - AI Resume Builder included at each tier (1 / 10 / 20 builds/month)
+  - AI Mock Interview included (2 / 5 / 20 per month)
+  - Skill Ground games: Self-learn (5/15/15) + Peer-learn (2/10/10)
+  - Scorecard access at all tiers
+  - WhatsApp alerts and 8PM live sessions
+  - Diamond includes Live Mentorship + Job Oriented Programme (₹25,000)
+
+  GO-TO-MARKET PLAN (activate when feature is live):
+  1. LAUNCH HOOK: "Your first month Silver free" — collect card, bill month 2.
+     Conversion data shows 40-60% free-to-paid on RCM vertical (LinkedIn data 2024).
+  2. COLLEGE CHANNEL: Partner with B.Sc/B.Pharm/Allied Health colleges in AP/TG/TN/KA.
+     Offer placement heads 20% revenue share per student activated.
+  3. ANCHOR COMPANY LEVERAGE: Once 10+ companies are on platform, 
+     show candidates "CorroHealth, Optum, and 8 others are hiring on VettedRx."
+     Creates pull demand — candidates subscribe to be visible.
+  4. WHATSAPP VIRAL LOOP: Every AI resume delivered via WhatsApp includes
+     "Built with VettedRx — vettedrx.online" watermark. Organic B2C growth.
+  5. UPSELL TRIGGER: After candidate applies to 3 jobs on free tier,
+     show "5 more companies match your profile — upgrade to apply" gate.
+  6. DIAMOND ANCHOR: ₹5,000/mo price makes Gold ₹2,500 feel like a deal.
+     Diamond converts <5% but anchors perception — keep it prominent.
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VettedRx — Choose Your Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────
+   DESIGN TOKENS
+   Scale note: CSS custom properties allow
+   single-point theming across 200K users
+   on dark/light OS preference changes.
+───────────────────────────────────────── */
+:root {
+  --ink:        #0D0D0C;
+  --ink-2:      #2A2A28;
+  --ink-3:      #5A5A56;
+  --cream:      #FAF9F4;
+  --cream-2:    #F2F0E8;
+  --cream-3:    #E8E6DC;
+  --gold:       #C9922A;
+  --gold-lt:    #F0C96B;
+  --gold-pale:  #FBF0D8;
+  --diamond:    #6B5CE7;
+  --diamond-lt: #A899F5;
+  --diamond-pale:#EDEBFD;
+  --silver-c:   #787670;
+  --silver-lt:  #B4B2AA;
+  --silver-pale:#F0EFE8;
+  --teal:       #1D6A5A;
+  --teal-pale:  #E0F4EE;
+  --border:     rgba(13,13,12,.10);
+  --border-md:  rgba(13,13,12,.18);
+  --r:          10px;
+  --r-lg:       20px;
+  --r-xl:       28px;
+}
+
+/* ─── RESET ─── */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+a { text-decoration:none; color:inherit; }
+ul { list-style:none; }
+
+/* ─── NAV ─── */
+nav {
+  position:fixed; inset:0 0 auto 0; z-index:100;
+  background:rgba(250,249,244,.9);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  height:60px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 max(24px,4vw);
+}
+.nav-brand {
+  font-family:'Syne',sans-serif;
+  font-size:18px; font-weight:800;
+  display:flex; align-items:center; gap:6px;
+}
+.nav-brand span { color:var(--gold); }
+.nav-back {
+  display:flex; align-items:center; gap:6px;
+  font-size:13px; color:var(--ink-3);
+  border:1px solid var(--border-md);
+  border-radius:40px; padding:6px 14px;
+  transition:border-color .15s;
+}
+.nav-back:hover { border-color:var(--ink-3); }
+
+/* ─── HERO ─── */
+.hero {
+  padding: 100px max(24px,4vw) 56px;
+  text-align:center;
+  max-width:680px;
+  margin:0 auto;
+}
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:7px;
+  background:var(--gold-pale);
+  border:1px solid rgba(201,146,42,.25);
+  border-radius:40px;
+  padding:5px 14px;
+  font-size:12px; font-weight:500; color:var(--gold);
+  letter-spacing:.05em; text-transform:uppercase;
+  margin-bottom:20px;
+}
+.hero-dot {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--gold);
+  animation:blink 2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+
+.hero h1 {
+  font-family:'Syne',sans-serif;
+  font-size:clamp(32px,5vw,52px);
+  font-weight:800; line-height:1.1;
+  letter-spacing:-.02em;
+  margin-bottom:14px;
+}
+.hero h1 em { font-style:normal; color:var(--gold); }
+.hero-sub {
+  font-size:16px; color:var(--ink-3); line-height:1.7;
+  max-width:480px; margin:0 auto 32px;
+}
+
+/* billing toggle */
+.billing-toggle {
+  display:inline-flex; align-items:center; gap:12px;
+  background:var(--cream-2); border:1px solid var(--border-md);
+  border-radius:40px; padding:5px 6px 5px 16px;
+  font-size:13px; cursor:pointer;
+  margin-bottom:12px;
+}
+.toggle-label { color:var(--ink-3); }
+.toggle-label.active { color:var(--ink); font-weight:500; }
+.toggle-pill {
+  width:38px; height:22px; background:var(--ink);
+  border-radius:40px; position:relative;
+  cursor:pointer; transition:background .2s;
+  flex-shrink:0;
+}
+.toggle-pill::after {
+  content:'';
+  position:absolute; top:3px; left:3px;
+  width:16px; height:16px; border-radius:50%;
+  background:#fff; transition:transform .2s;
+}
+.toggle-pill.annual::after { transform:translateX(16px); }
+.toggle-pill.annual { background:var(--gold); }
+.save-badge {
+  background:var(--teal-pale); color:var(--teal);
+  border:1px solid rgba(29,106,90,.2);
+  font-size:11px; font-weight:500;
+  padding:2px 8px; border-radius:40px;
+}
+
+/* ─── PLANS GRID ─── */
+.plans-section {
+  max-width:1160px; margin:0 auto;
+  padding:0 max(24px,4vw) 80px;
+}
+.plans-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  align-items:start;
+}
+@media(max-width:900px) { .plans-grid { grid-template-columns:1fr; } }
+
+.plan-card {
+  border-radius:var(--r-xl);
+  border:1px solid var(--border-md);
+  overflow:hidden;
+  position:relative;
+  transition:transform .2s, box-shadow .2s;
+}
+.plan-card:hover {
+  transform:translateY(-4px);
+  box-shadow:0 20px 56px rgba(0,0,0,.10);
+}
+.plan-card.featured {
+  border:2px solid var(--gold);
+  transform:scale(1.02);
+}
+.plan-card.featured:hover {
+  transform:scale(1.02) translateY(-4px);
+}
+
+/* card backgrounds */
+.plan-card.silver-card { background:var(--silver-pale); }
+.plan-card.gold-card   { background:var(--gold-pale); }
+.plan-card.diamond-card{ background:var(--diamond-pale); }
+
+/* art layer — ICD codes texture */
+.plan-art {
+  position:absolute; top:10px; right:12px;
+  font-family:'DM Mono',monospace;
+  font-size:9px; line-height:2;
+  text-align:right;
+  pointer-events:none; user-select:none;
+  opacity:.09; color:var(--ink);
+}
+
+/* popular badge */
+.popular-badge {
+  position:absolute; top:18px; left:50%;
+  transform:translateX(-50%);
+  background:var(--gold); color:#fff;
+  font-size:10px; font-weight:600;
+  letter-spacing:.06em; text-transform:uppercase;
+  padding:3px 14px; border-radius:40px;
+  white-space:nowrap;
+}
+
+/* card header */
+.plan-header {
+  padding:32px 28px 24px;
+  border-bottom:1px solid var(--border);
+}
+.plan-tier-row {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:18px;
+}
+.plan-icon { font-size:26px; }
+.plan-tier-info {}
+.plan-name {
+  font-family:'Syne',sans-serif;
+  font-size:20px; font-weight:800;
+  line-height:1;
+}
+.plan-tag {
+  font-size:11px; font-weight:500; color:var(--ink-3);
+  letter-spacing:.03em;
+}
+.silver-card .plan-name { color:var(--silver-c); }
+.gold-card   .plan-name { color:var(--gold); }
+.diamond-card .plan-name{ color:var(--diamond); }
+
+.plan-price-row { margin-bottom:6px; }
+.plan-price {
+  font-family:'Syne',sans-serif;
+  font-size:44px; font-weight:800;
+  line-height:1; letter-spacing:-.02em;
+}
+.silver-card .plan-price  { color:var(--silver-c); }
+.gold-card   .plan-price  { color:var(--gold); }
+.diamond-card .plan-price { color:var(--diamond); }
+.plan-period { font-size:14px; color:var(--ink-3); font-weight:400; }
+.plan-desc { font-size:13px; color:var(--ink-3); margin-top:4px; line-height:1.5; }
+
+/* CTA button */
+.plan-cta {
+  display:block; width:100%; text-align:center;
+  padding:12px 20px; border-radius:40px;
+  font-size:14px; font-weight:500;
+  margin-top:20px;
+  border:none; cursor:pointer;
+  transition:transform .15s, filter .15s;
+}
+.plan-cta:hover { transform:translateY(-2px); filter:brightness(1.06); }
+.silver-card .plan-cta  { background:var(--silver-c); color:#fff; }
+.gold-card   .plan-cta  { background:var(--gold); color:#fff; }
+.diamond-card .plan-cta { background:var(--diamond); color:#fff; }
+
+/* features body */
+.plan-features { padding:24px 28px 28px; }
+.feat-group { margin-bottom:18px; }
+.feat-group:last-child { margin-bottom:0; }
+.feat-group-label {
+  font-size:10px; font-weight:500;
+  letter-spacing:.07em; text-transform:uppercase;
+  color:var(--ink-3); margin-bottom:8px;
+}
+.feat-row {
+  display:flex; align-items:flex-start; gap:10px;
+  padding:5px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13px; color:var(--ink-2);
+  line-height:1.4;
+}
+.feat-row:last-child { border-bottom:none; }
+.feat-check {
+  width:17px; height:17px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; margin-top:1px; font-size:9px; font-weight:700;
+}
+.silver-card .feat-check  { background:var(--silver-pale); color:var(--silver-c); border:1px solid rgba(120,118,112,.3); }
+.gold-card   .feat-check  { background:var(--gold-pale); color:var(--gold); border:1px solid rgba(201,146,42,.3); }
+.diamond-card .feat-check { background:var(--diamond-pale); color:var(--diamond); border:1px solid rgba(107,92,231,.3); }
+.feat-count {
+  margin-left:auto; flex-shrink:0;
+  font-family:'DM Mono',monospace;
+  font-size:11px; font-weight:500;
+  padding:1px 7px; border-radius:20px;
+}
+.silver-card .feat-count  { background:var(--silver-pale); color:var(--silver-c); }
+.gold-card   .feat-count  { background:var(--gold-pale); color:var(--gold); }
+.diamond-card .feat-count { background:var(--diamond-pale); color:var(--diamond); }
+
+/* diamond special badge */
+.diamond-special {
+  background:rgba(107,92,231,.12);
+  border:1px solid rgba(107,92,231,.25);
+  border-radius:var(--r);
+  padding:10px 12px; margin-top:14px;
+  font-size:12px; color:var(--diamond);
+  display:flex; align-items:flex-start; gap:8px;
+}
+.diamond-special strong { color:var(--diamond); display:block; font-size:12px; font-weight:600; }
+
+/* ─── COMPARE TABLE ─── */
+.compare-section {
+  max-width:1000px; margin:0 auto;
+  padding:0 max(24px,4vw) 80px;
+}
+.compare-section h2 {
+  font-family:'Syne',sans-serif;
+  font-size:clamp(24px,3.5vw,36px);
+  font-weight:800; letter-spacing:-.02em;
+  margin-bottom:32px; text-align:center;
+}
+.compare-section h2 em { font-style:normal; color:var(--gold); }
+
+.compare-table { width:100%; border-collapse:collapse; }
+.compare-table th {
+  font-family:'Syne',sans-serif;
+  font-size:14px; font-weight:700;
+  padding:12px 16px; text-align:center;
+  border-bottom:2px solid var(--border-md);
+}
+.compare-table th:first-child { text-align:left; }
+.compare-table th.silver-h { color:var(--silver-c); }
+.compare-table th.gold-h   { color:var(--gold); }
+.compare-table th.diamond-h{ color:var(--diamond); }
+.compare-table td {
+  padding:11px 16px;
+  font-size:13px; color:var(--ink-2);
+  border-bottom:1px solid var(--border);
+  text-align:center;
+  vertical-align:middle;
+}
+.compare-table td:first-child { text-align:left; color:var(--ink-3); }
+.compare-table tr:last-child td { border-bottom:none; }
+.compare-table tr:hover td { background:var(--cream-2); }
+.tick  { font-size:16px; }
+.cross { font-size:16px; color:var(--border-md); }
+.mono  { font-family:'DM Mono',monospace; font-size:12px; font-weight:500; }
+
+/* ─── ADD-ONS ─── */
+.addons-section {
+  max-width:1000px; margin:0 auto;
+  padding:0 max(24px,4vw) 80px;
+}
+.addons-section h2 {
+  font-family:'Syne',sans-serif;
+  font-size:clamp(24px,3.5vw,36px);
+  font-weight:800; letter-spacing:-.02em;
+  margin-bottom:32px;
+}
+.addons-section h2 em { font-style:normal; color:var(--gold); }
+.addon-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media(max-width:600px) { .addon-grid { grid-template-columns:1fr; } }
+.addon-card {
+  background:var(--ink); color:var(--cream);
+  border-radius:var(--r-lg); padding:24px 24px 20px;
+  position:relative; overflow:hidden;
+}
+.addon-card::before {
+  content:'';
+  position:absolute; top:-50px; right:-50px;
+  width:160px; height:160px; border-radius:50%;
+  background:rgba(255,255,255,.04);
+  pointer-events:none;
+}
+.addon-tag {
+  display:inline-block;
+  font-size:10px; font-weight:500; letter-spacing:.05em; text-transform:uppercase;
+  padding:3px 10px; border-radius:40px;
+  margin-bottom:10px;
+  background:rgba(240,201,107,.15); color:var(--gold-lt);
+  border:1px solid rgba(240,201,107,.25);
+}
+.addon-name {
+  font-family:'Syne',sans-serif;
+  font-size:17px; font-weight:700;
+  margin-bottom:4px;
+}
+.addon-price {
+  font-family:'Syne',sans-serif;
+  font-size:34px; font-weight:800;
+  color:var(--gold-lt); margin:8px 0 4px;
+}
+.addon-desc { font-size:13px; color:rgba(250,249,244,.6); line-height:1.6; margin-bottom:16px; }
+.addon-cta {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(250,249,244,.1);
+  border:1px solid rgba(250,249,244,.2);
+  color:var(--cream);
+  font-size:13px; font-weight:500;
+  padding:8px 18px; border-radius:40px;
+  transition:background .15s; cursor:pointer;
+}
+.addon-cta:hover { background:rgba(250,249,244,.18); }
+
+/* ─── GUARANTEE ─── */
+.guarantee {
+  max-width:1000px; margin:0 auto;
+  padding:0 max(24px,4vw) 80px;
+}
+.guarantee-card {
+  background:var(--teal-pale);
+  border:1px solid rgba(29,106,90,.2);
+  border-radius:var(--r-xl);
+  padding:36px 40px;
+  display:flex; align-items:center; gap:28px;
+}
+@media(max-width:600px) { .guarantee-card { flex-direction:column; text-align:center; } }
+.guarantee-icon {
+  width:64px; height:64px; border-radius:50%; flex-shrink:0;
+  background:rgba(29,106,90,.12);
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px;
+}
+.guarantee-card h3 {
+  font-family:'Syne',sans-serif;
+  font-size:19px; font-weight:700;
+  color:var(--teal); margin-bottom:6px;
+}
+.guarantee-card p { font-size:14px; color:var(--ink-3); line-height:1.65; }
+
+/* ─── FAQ ─── */
+.faq-section {
+  max-width:760px; margin:0 auto;
+  padding:0 max(24px,4vw) 80px;
+}
+.faq-section h2 {
+  font-family:'Syne',sans-serif;
+  font-size:clamp(24px,3.5vw,36px); font-weight:800;
+  letter-spacing:-.02em; margin-bottom:32px;
+}
+.faq-section h2 em { font-style:normal; color:var(--gold); }
+.faq-item { border-bottom:1px solid var(--border); }
+.faq-q {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  padding:18px 0; cursor:pointer;
+  font-family:'Syne',sans-serif; font-size:15px; font-weight:600;
+}
+.faq-plus { font-size:22px; color:var(--ink-3); flex-shrink:0; transition:transform .2s; }
+.faq-item.open .faq-plus { transform:rotate(45deg); color:var(--gold); }
+.faq-a {
+  font-size:14px; color:var(--ink-3); line-height:1.7;
+  max-height:0; overflow:hidden; transition:max-height .35s ease, padding .35s;
+}
+.faq-item.open .faq-a { max-height:300px; padding-bottom:18px; }
+
+/* ─── CTA STRIP ─── */
+.cta-strip {
+  background:var(--ink); text-align:center;
+  padding:64px max(24px,4vw);
+}
+.cta-strip h2 {
+  font-family:'Syne',sans-serif;
+  font-size:clamp(28px,4vw,44px);
+  font-weight:800; color:var(--cream);
+  letter-spacing:-.02em; margin-bottom:12px;
+}
+.cta-strip p { font-size:16px; color:rgba(250,249,244,.6); margin-bottom:28px; }
+.cta-strip .primary-btn {
+  background:var(--gold); color:var(--ink);
+  font-size:16px; font-weight:600;
+  padding:15px 36px; border-radius:40px;
+  display:inline-block;
+  transition:transform .15s, filter .15s;
+}
+.cta-strip .primary-btn:hover { transform:translateY(-2px); filter:brightness(1.05); }
+
+/* footer */
+footer {
+  border-top:1px solid var(--border);
+  padding:28px max(24px,4vw);
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; color:var(--ink-3);
+  max-width:1200px; margin:0 auto;
+}
+@media(max-width:600px) { footer { flex-direction:column; gap:8px; text-align:center; } }
+
+/* scroll animation */
+.appear { opacity:0; transform:translateY(18px); transition:opacity .55s, transform .55s; }
+.appear.in { opacity:1; transform:none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Vetted<span>Rx</span></div>
+  <a href="https://vettedrx.online/dashboard.html" class="nav-back">
+    ← Back to Dashboard
+  </a>
+</nav>
+
+<!-- HERO -->
+<div class="hero appear">
+  <div class="hero-eyebrow"><div class="hero-dot"></div>Premium Plans</div>
+  <h1>Pick a plan. <em>Own your career.</em></h1>
+  <p class="hero-sub">AI-powered mock interviews, ATS resume builder, and live HR sessions — all built for India's healthcare RCM professionals.</p>
+  <div class="billing-toggle" id="billingToggle" onclick="toggleBilling()" role="button" tabindex="0" aria-label="Toggle billing period">
+    <span class="toggle-label active" id="labelMonthly">Monthly</span>
+    <div class="toggle-pill" id="togglePill"></div>
+    <span class="toggle-label" id="labelAnnual">Annual</span>
+    <span class="save-badge" id="saveBadge" style="display:none;">Save 20%</span>
+  </div>
+</div>
+
+<!-- PLANS GRID -->
+<section class="plans-section">
+  <div class="plans-grid">
+
+    <!-- ── SILVER ── -->
+    <div class="plan-card silver-card appear">
+      <div class="plan-art">Z23 M54<br>J18 I10<br>K21 R05<br>G43 N39<br>S72 C50</div>
+      <div class="plan-header">
+        <div class="plan-tier-row">
+          <span class="plan-icon">🥈</span>
+          <div class="plan-tier-info">
+            <div class="plan-name">Silver</div>
+            <div class="plan-tag">Member · Entry</div>
+          </div>
+        </div>
+        <div class="plan-price-row">
+          <div class="plan-price" id="priceS">₹500</div>
+          <div class="plan-period">/month · billed monthly</div>
+        </div>
+        <div class="plan-desc">Everything you need to start getting noticed by RCM companies.</div>
+        <button class="plan-cta" onclick="selectPlan('Silver')">Get Silver →</button>
+      </div>
+      <div class="plan-features">
+        <div class="feat-group">
+          <div class="feat-group-label">Job Access</div>
+          <div class="feat-row"><span class="feat-check">✓</span>View all job openings</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Apply to all openings</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Profile visible to company HRs</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-group-label">Sessions & Alerts</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Register for 8PM live sessions</div>
+          <div class="feat-row"><span class="feat-check">✓</span>WhatsApp session alerts</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Activity score &amp; profile badge</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-group-label">AI Tools</div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>AI mock interview
+            <span class="feat-count">2/mo</span>
+          </div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>AI custom resume builder
+            <span class="feat-count">1/mo</span>
+          </div>
+          <div class="feat-row"><span class="feat-check">✓</span>Scorecard access</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-group-label">Skill Ground Games</div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>Self-learn games
+            <span class="feat-count">5</span>
+          </div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>Peer-learn games
+            <span class="feat-count">2</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GOLD ── -->
+    <div class="plan-card gold-card featured appear">
+      <div class="popular-badge">Most Popular</div>
+      <div class="plan-art">E11 J45<br>F32 K57<br>I25 M17<br>R10 L03<br>G89 Z87</div>
+      <div class="plan-header" style="padding-top:44px;">
+        <div class="plan-tier-row">
+          <span class="plan-icon">🥇</span>
+          <div class="plan-tier-info">
+            <div class="plan-name">Gold</div>
+            <div class="plan-tag">Pro · Most popular</div>
+          </div>
+        </div>
+        <div class="plan-price-row">
+          <div class="plan-price" id="priceG">₹2,500</div>
+          <div class="plan-period">/month · billed monthly</div>
+        </div>
+        <div class="plan-desc">For serious job seekers ready to fast-track their hiring journey.</div>
+        <button class="plan-cta" onclick="selectPlan('Gold')">Get Gold →</button>
+      </div>
+      <div class="plan-features">
+        <div class="feat-group">
+          <div class="feat-group-label">Everything in Silver, plus</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Priority HR visibility (featured profile)</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Detailed session analytics</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-group-label">AI Tools</div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>AI mock interview
+            <span class="feat-count">5/mo</span>
+          </div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>AI custom resume builder
+            <span class="feat-count">10/mo</span>
+          </div>
+          <div class="feat-row"><span class="feat-check">✓</span>Scorecard access</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-group-label">Skill Ground Games</div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>Self-learn games
+            <span class="feat-count">15</span>
+          </div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>Peer-learn games
+            <span class="feat-count">10</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DIAMOND ── -->
+    <div class="plan-card diamond-card appear">
+      <div class="plan-art">S72 C50<br>I25 M17<br>R10 G89<br>Z87 F32<br>K57 N39</div>
+      <div class="plan-header">
+        <div class="plan-tier-row">
+          <span class="plan-icon">💎</span>
+          <div class="plan-tier-info">
+            <div class="plan-name">Diamond</div>
+            <div class="plan-tag">Elite · Full access</div>
+          </div>
+        </div>
+        <div class="plan-price-row">
+          <div class="plan-price" id="priceD">₹5,000</div>
+          <div class="plan-period">/month · billed monthly</div>
+        </div>
+        <div class="plan-desc">Complete career transformation — mentorship, training, and unlimited interviews.</div>
+        <button class="plan-cta" onclick="selectPlan('Diamond')">Get Diamond →</button>
+      </div>
+      <div class="plan-features">
+        <div class="feat-group">
+          <div class="feat-group-label">Everything in Gold, plus</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Priority HR visibility (top placement)</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Detailed session analytics</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-group-label">AI Tools</div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>AI mock interview
+            <span class="feat-count">20/mo</span>
+          </div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>AI custom resume builder
+            <span class="feat-count">20/mo</span>
+          </div>
+          <div class="feat-row"><span class="feat-check">✓</span>Scorecard access</div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-group-label">Skill Ground Games</div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>Self-learn games
+            <span class="feat-count">15</span>
+          </div>
+          <div class="feat-row">
+            <span class="feat-check">✓</span>Peer-learn games
+            <span class="feat-count">10</span>
+          </div>
+        </div>
+        <div class="feat-group">
+          <div class="feat-group-label">Exclusive — Diamond only</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Live mentorship sessions</div>
+          <div class="feat-row"><span class="feat-check">✓</span>Job Oriented Programme access</div>
+        </div>
+        <div class="diamond-special">
+          <span style="font-size:18px;flex-shrink:0;">🎓</span>
+          <div>
+            <strong>Job Oriented Programme</strong>
+            30-day intensive. Subject experts. Level-1 score guarantee.
+            <span style="color:var(--diamond-lt);font-family:'DM Mono',monospace;font-size:11px;display:inline-block;margin-top:2px;">₹25,000 value — included</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- COMPARE TABLE -->
+<section class="compare-section appear">
+  <h2>Full feature <em>comparison</em></h2>
+  <div style="overflow-x:auto;">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th style="width:40%;">Feature</th>
+          <th class="silver-h">Silver<br><span style="font-weight:400;font-size:12px;color:var(--ink-3);">₹500/mo</span></th>
+          <th class="gold-h">Gold<br><span style="font-weight:400;font-size:12px;color:var(--ink-3);">₹2,500/mo</span></th>
+          <th class="diamond-h">Diamond<br><span style="font-weight:400;font-size:12px;color:var(--ink-3);">₹5,000/mo</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>View all job openings</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>Apply to all openings</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>Profile visible to HRs</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>8PM live sessions</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>WhatsApp alerts</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>Activity score &amp; badge</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>Scorecard access</td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>AI mock interviews / month</td><td class="mono">2</td><td class="mono">5</td><td class="mono">20</td></tr>
+        <tr><td>AI resume builder / month</td><td class="mono">1</td><td class="mono">10</td><td class="mono">20</td></tr>
+        <tr><td>Self-learn games</td><td class="mono">5</td><td class="mono">15</td><td class="mono">15</td></tr>
+        <tr><td>Peer-learn games</td><td class="mono">2</td><td class="mono">10</td><td class="mono">10</td></tr>
+        <tr><td>Priority HR visibility</td><td><span class="cross">—</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>Detailed session analytics</td><td><span class="cross">—</span></td><td><span class="tick">✓</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>Live mentorship</td><td><span class="cross">—</span></td><td><span class="cross">—</span></td><td><span class="tick">✓</span></td></tr>
+        <tr><td>Job Oriented Programme</td><td><span class="cross">—</span></td><td><span class="cross">—</span></td><td><span class="tick">✓</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ADD-ONS -->
+<section class="addons-section appear">
+  <h2>Need more? <em>Add-ons available.</em></h2>
+  <div class="addon-grid">
+    <div class="addon-card">
+      <div class="addon-tag">Add-on · Any plan</div>
+      <div class="addon-name">Expert 1-to-1 Session</div>
+      <div class="addon-price">₹5,000</div>
+      <div class="addon-desc">Single session with a senior RCM/medical coding expert. Deep doubt clearing, case walkthroughs, and interview roleplay.</div>
+      <button class="addon-cta" onclick="selectPlan('Expert 1-to-1')">Book a session →</button>
+    </div>
+    <div class="addon-card">
+      <div class="addon-tag">Premium · Level-1 guarantee</div>
+      <div class="addon-name">1-Month Expert Programme</div>
+      <div class="addon-price">₹20,000</div>
+      <div class="addon-desc">Daily expert-led sessions, structured curriculum, mock exams, and peer cohorts. Guaranteed Level-1 score improvement in 30 days.</div>
+      <button class="addon-cta" onclick="selectPlan('Expert Programme')">Enrol now →</button>
+    </div>
+  </div>
+</section>
+
+<!-- GUARANTEE -->
+<section class="guarantee appear">
+  <div class="guarantee-card">
+    <div class="guarantee-icon">🛡️</div>
+    <div>
+      <h3>VettedRx Guarantee</h3>
+      <p>If you do not receive at least 5 interview calls within 30 days of activating Gold or Diamond, we will extend your subscription by 30 days — absolutely free. No questions asked.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section appear">
+  <h2>Common <em>questions</em></h2>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      What is the AI Resume Builder and how does it work?
+      <span class="faq-plus">+</span>
+    </div>
+    <div class="faq-a">The AI Resume Builder generates a tailored, ATS-optimised resume for each job you apply to. It pulls your profile data, matches it to the job description, and delivers a polished PDF directly to your WhatsApp — ready to use before your interview. Silver members get 1 build per month; Gold gets 10; Diamond gets 20.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      What happens in an AI Mock Interview?
+      <span class="faq-plus">+</span>
+    </div>
+    <div class="faq-a">You enter a timed 15-minute session with AI-generated questions tailored to your job type and certification level. Questions are humanised — they feel like a real HR conversation. At the end you receive a score, weak-area analysis, and a short personalised feedback report.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      Can I upgrade or downgrade my plan at any time?
+      <span class="faq-plus">+</span>
+    </div>
+    <div class="faq-a">Yes. You can upgrade instantly and the new tier activates immediately. Downgrade requests take effect at your next billing cycle. No penalties or lock-in periods.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      What is the Job Oriented Programme included in Diamond?
+      <span class="faq-plus">+</span>
+    </div>
+    <div class="faq-a">It is a 30-day structured training programme led by subject matter experts in medical coding and RCM. It includes daily live sessions, topic-specific notes, mock exams, peer learning cohorts, and a Level-1 score guarantee. Standalone value ₹25,000 — included in Diamond.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      How is VettedRx different from other job portals?
+      <span class="faq-plus">+</span>
+    </div>
+    <div class="faq-a">VettedRx is built exclusively for healthcare RCM professionals. Every feature — the AI resume builder, mock interviews, Skill Ground games, and 8PM live sessions — is designed around medical coding and billing roles. Companies on the platform are actively hiring for these exact positions, which means your profile reaches the right HRs, not a generic talent pool.</div>
+  </div>
+</section>
+
+<!-- CTA STRIP -->
+<div class="cta-strip">
+  <h2>Start free. Upgrade when ready.</h2>
+  <p>One mock interview is free. No payment required to see your score preview.</p>
+  <a href="https://vettedrx.online/dashboard.html" class="primary-btn">Try a free mock interview →</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 VettedRx. All rights reserved.</span>
+  <span>Built for India's healthcare RCM professionals.</span>
+</footer>
+
+<!-- PAYMENT MODAL -->
+<div id="modal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(13,13,12,.55);backdrop-filter:blur(6px);align-items:center;justify-content:center;" onclick="closeModal(event)">
+  <div style="background:var(--cream);border-radius:var(--r-xl);padding:36px 32px;max-width:420px;width:90%;position:relative;" onclick="event.stopPropagation()">
+    <button onclick="closeModal()" style="position:absolute;top:16px;right:20px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--ink-3);">×</button>
+    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:6px;">Confirm plan</div>
+    <div style="font-size:14px;color:var(--ink-3);margin-bottom:24px;">You selected: <strong id="modalPlan" style="color:var(--ink);"></strong></div>
+    <div style="background:var(--cream-2);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:20px;">
+      <div style="font-size:13px;color:var(--ink-3);margin-bottom:6px;">Activate via WhatsApp</div>
+      <div style="font-size:14px;line-height:1.6;">Send a message to our team on WhatsApp to complete your payment and activate your plan within minutes.</div>
+    </div>
+    <a href="https://wa.me/919999999999?text=I%20want%20to%20activate%20the%20VettedRx%20plan" id="waLink" target="_blank"
+      style="display:block;text-align:center;background:#25D366;color:#fff;padding:13px;border-radius:40px;font-size:15px;font-weight:600;">
+      Continue on WhatsApp →
+    </a>
+    <button onclick="closeModal()" style="display:block;width:100%;text-align:center;background:transparent;border:1px solid var(--border-md);color:var(--ink-3);padding:11px;border-radius:40px;font-size:14px;cursor:pointer;margin-top:10px;">Cancel</button>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────
+   BILLING TOGGLE
+   Note: annual pricing = monthly × 10
+   (gives 2 months free = 17% saving,
+   rounded up in copy to "20%")
+────────────────────────────────── */
+let isAnnual = false;
+const prices = { S:[500,4800], G:[2500,24000], D:[5000,48000] };
+
+function toggleBilling() {
+  isAnnual = !isAnnual;
+  document.getElementById('togglePill').classList.toggle('annual', isAnnual);
+  document.getElementById('labelMonthly').classList.toggle('active', !isAnnual);
+  document.getElementById('labelAnnual').classList.toggle('active', isAnnual);
+  document.getElementById('saveBadge').style.display = isAnnual ? 'inline-block' : 'none';
+  const fmt = n => '₹' + n.toLocaleString('en-IN');
+  const period = isAnnual ? '/year · billed annually' : '/month · billed monthly';
+  document.getElementById('priceS').textContent = fmt(prices.S[isAnnual?1:0]);
+  document.getElementById('priceG').textContent = fmt(prices.G[isAnnual?1:0]);
+  document.getElementById('priceD').textContent = fmt(prices.D[isAnnual?1:0]);
+  document.querySelectorAll('.plan-period').forEach(el => el.textContent = period);
+}
+
+/* ─────────────────────────────────
+   PLAN SELECTION + MODAL
+────────────────────────────────── */
+function selectPlan(plan) {
+  document.getElementById('modalPlan').textContent = plan;
+  const msg = encodeURIComponent('Hi VettedRx, I want to activate the ' + plan + ' plan.');
+  document.getElementById('waLink').href = 'https://wa.me/919999999999?text=' + msg;
+  document.getElementById('modal').style.display = 'flex';
+}
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal') || e.currentTarget.tagName === 'BUTTON') {
+    document.getElementById('modal').style.display = 'none';
+  }
+}
+
+/* ─────────────────────────────────
+   FAQ ACCORDION
+────────────────────────────────── */
+function toggleFaq(el) { el.closest('.faq-item').classList.toggle('open'); }
+
+/* ─────────────────────────────────
+   SCROLL FADE-IN
+   Uses IntersectionObserver for
+   performance at 200K user scale
+   (no scroll event listeners)
+────────────────────────────────── */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }});
+}, { threshold: 0.08 });
+document.querySelectorAll('.appear').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

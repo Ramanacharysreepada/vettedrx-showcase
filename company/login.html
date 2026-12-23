@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VettedRx - Company Login</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:#f0f4f8;min-height:100vh;display:flex;align-items:center;justify-content:center;}
+.card{background:#fff;border-radius:16px;padding:2.5rem;width:100%;max-width:420px;box-shadow:0 4px 24px rgba(0,0,0,0.10);}
+.logo{font-family:'Plus Jakarta Sans',sans-serif;font-size:24px;font-weight:800;color:#0f4c81;margin-bottom:0.25rem;}
+.subtitle{font-size:13px;color:#94a3b8;margin-bottom:2rem;}
+label{font-size:12px;font-weight:600;color:#475569;display:block;margin-bottom:5px;}
+input{width:100%;padding:10px 14px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;margin-bottom:1rem;transition:border 0.2s;}
+input:focus{border-color:#0f4c81;}
+.btn{width:100%;background:#0f4c81;color:#fff;border:none;padding:12px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;}
+.btn:hover{background:#1a6bb5;}
+.error{background:#fdf0ec;color:#c0392b;border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:1rem;display:none;}
+.bottom{text-align:center;margin-top:1.25rem;font-size:13px;color:#94a3b8;}
+.bottom a{color:#0f4c81;font-weight:600;text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">VettedRx</div>
+  <div class="subtitle">Company Portal - Login</div>
+  <div class="error" id="errorMsg"></div>
+  <label>Email Address</label>
+  <input type="email" id="email" placeholder="hr@yourcompany.com">
+  <label>Password</label>
+  <input type="password" id="password" placeholder="Enter your password">
+  <button class="btn" id="loginBtn" onclick="doLogin()">Login</button>
+  <div class="bottom">
+    No account? <a href="/company/register.html">Register here</a>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPA_URL = 'https://clabbyimqpytnpxdrujn.supabase.co';
+var SUPA_KEY = 'sb_publishable_z1qrXiZ4CMxt3yPb7zlkaQ_dkPM7A-w';
+var { createClient } = supabase;
+var db = createClient(SUPA_URL, SUPA_KEY);
+
+// Already logged in check
+db.auth.getSession().then(function(res) {
+  if (res.data.session) {
+    redirectByRole(res.data.session.user.id);
+  }
+});
+
+async function redirectByRole(authUserId) {
+  var res = await db.from('company_users')
+    .select('role')
+    .eq('auth_user_id', authUserId)
+    .single();
+  if (res.data) {
+    window.location.href = '/company/dashboard.html#' + res.data.role;
+  }
+}
+
+async function doLogin() {
+  var email = document.getElementById('email').value.trim();
+  var password = document.getElementById('password').value;
+  var btn = document.getElementById('loginBtn');
+  var err = document.getElementById('errorMsg');
+  err.style.display = 'none';
+  if (!email || !password) {
+    err.textContent = 'Please enter Email and Password';
+    err.style.display = 'block';
+    return;
+  }
+  btn.textContent = 'Logging in...';
+  var res = await db.auth.signInWithPassword({ email: email, password: password });
+  if (res.error) {
+    err.textContent = 'Login failed: ' + res.error.message;
+    err.style.display = 'block';
+    btn.textContent = 'Login';
+    return;
+  }
+  await redirectByRole(res.data.user.id);
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') doLogin();
+});
+</script>
+</body>
+</html>

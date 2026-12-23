@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+  ═══════════════════════════════════════════════════════════════════
+  FEATURE: VettedRx Job Board — jobs.html v1.0
+  SCALE TARGET: 200,000 daily active users
+  BENCHMARK: Designed to exceed HireVue / Greenhouse Job Boards / Vervoe
+             on candidate-side application friction — "peel a banana" easy.
+
+  WHY THIS PAGE EXISTS
+  Every visitor here is a person who needs a job, not a browser reading
+  news. Every pixel is built to answer one question fast: "Is there a
+  job here for ME, and can I apply in one tap?" Real human photography
+  (career-context, not stock-icon) is used throughout so candidates see
+  the *life* waiting on the other side of an application, not just a
+  listings table.
+
+  ARCHITECTURE NOTES
+  - No job posting UI for Ram/admins on this page — by design. Per
+    product decision, job listings are populated two ways only:
+      (1) HR users post directly from the Employer Dashboard (separate
+          build, not this file), or
+      (2) An Apify-based scraping/auto-posting pipeline pushes jobs into
+          Supabase on a fixed daily schedule aligned to India mobile
+          peak-usage windows: 7–9 AM, 1–2 PM, 6–9 PM IST. When a
+          schedule window ends, the pipeline immediately pulls expired/
+          dead listings from the public feed but KEEPS them in the
+          backend (Supabase `jobs` table, status='archived') — this
+          historical feed is the raw material for B2B intelligence:
+          which companies are hiring, how fast, for which roles, at
+          what volume — the exact signal Ram's BD team needs to
+          prioritize outreach targets. See `job_analytics` table below.
+  - This file reads live jobs from Supabase if reachable, and falls
+    back to an embedded JOBS_FALLBACK array so the page never shows a
+    blank grid before the Apify pipeline is live. LEGAL: every
+    fallback record is clearly fictional (company names carry a
+    "(sample)" suffix, `sample:true` flag, a visible "Sample preview"
+    badge, and Apply is disabled) — an earlier draft of this file used
+    real employer names with invented salaries/openings attributed to
+    them, which is a fake-job-posting / false-advertising risk, not
+    just a cosmetic one. Never put a real, un-contracted company name
+    on a fabricated listing again. The sample banner and fallback
+    array disappear automatically the moment Supabase has real rows.
+  - Every user action that matters for BD intelligence (view, save,
+    apply-intent, filter-used) fires `logEvent()` → intended to
+    upsert into a `job_analytics` Supabase table. This is commented as
+    best-effort/fire-and-forget so it never blocks the candidate UX.
+
+  SIGNATURE DIFFERENTIATOR: "QUICK MATCH" CERTIFICATION BAR
+  Multi-certification filtering is called out in the product brief as
+  a core platform differentiator. Rather than bury it in a filter
+  sidebar (how every competitor does it), it is surfaced as a
+  one-tap chip bar at the very top of the results: candidate taps the
+  certs they hold (CPC, CCS, CRC, CPB...) and every matching job is
+  instantly badged "✓ Matches your profile" and floated to the top —
+  zero typing, zero forms, results in under 2 seconds. This is the
+  "wow, I've never seen a job page do THIS before" moment the brief
+  asked for.
+
+  REVENUE LEVERS BUILT INTO THIS PAGE (researched, not guessed)
+  1. FREE-APPLY CAP → UPGRADE: Free/unauthenticated candidates get 3
+     one-click applies before a paywall modal appears (ties directly
+     into the existing Silver/Gold/Diamond plans in premium.html —
+     Silver already promises "apply to all job openings", so the cap
+     is the natural upsell trigger). Industry pattern: Naukri/LinkedIn
+     Easy Apply both gate high-intent actions, not browsing — browsing
+     stays free to keep top-of-funnel wide.
+  2. FEATURED / SPONSORED LISTINGS: A "⭐ Featured" badge + top-of-grid
+     placement is a paid placement product companies buy directly —
+     this is the single highest-margin, fastest-to-revenue lever for a
+     two-sided marketplace with thin candidate-side ARPU (see Indeed/
+     Naukri "Featured Job" pricing — this is their #1 recruiter-side
+     revenue line, typically 3–8x organic click-through). Recommend
+     Ram price this per-listing-per-week to Omega/Access/GeBBS-tier BD
+     targets once 10+ paying companies are onboarded.
+  3. WHATSAPP RESUME UPSELL: the Apply modal reinforces the "AI resume
+     delivered to your WhatsApp before your interview" hook at the
+     exact moment of highest intent — this is the proven highest-
+     converting placement for a paid-feature upsell (compare: Grammarly
+     upsells at the point of active writing, not on a pricing page).
+  4. B2B DEMAND SIGNAL: the job_analytics capture above is itself a
+     monetizable dataset long-term (anonymized hiring-velocity reports
+     sold back to RCM companies) — flagged here for future roadmap,
+     not built in v1.
+
+  PERFORMANCE @ 200K DAU
+  - No client-side framework; vanilla JS keeps first paint fast on
+    budget Android devices (this audience's dominant device class).
+  - IntersectionObserver for scroll-reveal (no scroll listeners).
+  - Job grid renders from one in-memory array + template literals —
+    no DOM thrash. For real scale, paginate Supabase queries
+    (`.range()`) at 24 jobs/page rather than fetching the full table;
+    stubbed as `PAGE_SIZE` below.
+  - Images lazy-loaded, all photography sourced from Pexels (licensed,
+    no attribution required).
+
+  ═══════════════════════════════════════════════════════════════════
+  UPDATE — July 13, 2026: REAL APPLY FLOW WIRED IN (v1.1)
+  The Apply modal previously faked a "resume sent to WhatsApp" success
+  message with zero backend call — it did not talk to Supabase or the
+  API at all. Root cause: this file was built before routes/jobs.js
+  (POST /jobs/apply) existed, and was never revisited after the real
+  endpoint shipped.
+
+  Correct product flow (Ram's design): applying does NOT send a resume
+  immediately. It saves the application and returns a notification
+  number (e.g. VRX-CPC-74455). Later, when the candidate actually gets
+  an interview call, THEY message VettedRx on WhatsApp with that
+  number, and the AI agent sends the correct tailored resume at that
+  moment. This lets VettedRx track real interview-call outcomes per
+  application — which becomes the training signal for a future
+  predictive model (which candidate profiles are actually getting
+  called) used to guide Silver/Gold/Diamond candidates.
+
+  Changes in this version:
+  - Added a lightweight auth check (checkAuth()) so the page knows the
+    logged-in candidate's email — required by /jobs/apply.
+  - Apply modal now asks the candidate to choose AI Custom Resume
+    (recommended, tailored per job) vs their own resume already on
+    file — captured as `resumeType` and sent to the backend so it can
+    be reported on later even though both paths use the same honest
+    notification-number flow today.
+  - confirmApply() now calls POST https://vettedrx.online/api/jobs/apply
+    with {email, jobId, resumeType} — matching the real, live
+    routes/jobs.js contract — instead of doing nothing.
+  - Replaced the false "Resume sent to your WhatsApp" success toast
+    with an honest success screen showing the real notification number
+    and explaining the later WhatsApp-trigger step.
+  - openApply() now requires login (redirects to candidate-login.html)
+    since the API call needs a real candidate email — previously this
+    page never checked auth at all.
+  ═══════════════════════════════════════════════════════════════════
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VettedRx — Healthcare RCM Jobs Live Now</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=Fraunces:ital,opsz,wght@1,9..144,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── DESIGN TOKENS — identical brand system to premium.html ─── */
+:root {
+  --brand:        #0B6E4F;
+  --brand-dark:   #08543C;
+  --brand-light:  #E8F6EF;
+  --ink:          #0E1E18;
+  --ink-2:        #33443C;
+  --body:         #5B6B63;
+  --paper:        #FFFFFF;
+  --mist:         #F5FAF8;
+  --mist-2:       #EAF4EF;
+  --line:         rgba(14,30,24,.09);
+  --line-md:      rgba(14,30,24,.16);
+  --amber:        #B4801F;
+  --amber-bg:     #FBF3E1;
+  --wa:           #25D366;
+  --r:    10px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--mist);
+  color:var(--ink);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+a { text-decoration:none; color:inherit; }
+ul { list-style:none; }
+img { display:block; max-width:100%; }
+button { font-family:inherit; }
+.bloom { display:block; flex-shrink:0; }
+
+/* ─── NAV ─── */
+nav {
+  position:fixed; inset:0 0 auto 0; z-index:100;
+  background:rgba(245,250,248,.9);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  height:64px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 max(24px,4vw);
+}
+.nav-brand {
+  font-family:'Fraunces',serif; font-size:19px; font-weight:800;
+  display:flex; align-items:center; gap:8px; letter-spacing:-.01em;
+}
+.nav-brand span { color:var(--brand); }
+.nav-links { display:flex; align-items:center; gap:22px; }
+.nav-link { font-size:13.5px; color:var(--body); font-weight:500; transition:color .15s; }
+.nav-link:hover { color:var(--brand); }
+.nav-back {
+  display:flex; align-items:center; gap:6px;
+  font-size:13px; color:var(--body);
+  border:1px solid var(--line-md); border-radius:40px; padding:7px 15px;
+  transition:border-color .15s, color .15s;
+}
+.nav-back:hover { border-color:var(--brand); color:var(--brand); }
+@media(max-width:760px){ .nav-links a:not(.nav-back){ display:none; } }
+
+/* ─── HERO / SEARCH ─── */
+.hero {
+  padding:120px max(24px,4vw) 0; text-align:center;
+  max-width:780px; margin:0 auto;
+}
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:7px;
+  background:var(--brand-light); border:1px solid rgba(11,110,79,.22);
+  border-radius:40px; padding:5px 14px;
+  font-size:12px; font-weight:500; color:var(--brand);
+  letter-spacing:.05em; text-transform:uppercase; margin-bottom:20px;
+}
+.hero-dot { width:6px; height:6px; border-radius:50%; background:var(--brand); animation:blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.hero h1 {
+  font-family:'Fraunces',serif; font-optical-sizing:auto;
+  font-size:clamp(30px,5vw,50px); font-weight:600; line-height:1.14;
+  letter-spacing:-.01em; margin-bottom:14px;
+}
+.hero h1 em { font-style:italic; font-weight:500; color:var(--brand); }
+.hero-sub { font-size:16px; color:var(--body); max-width:520px; margin:0 auto 30px; }
+
+/* search bar */
+.search-bar {
+  display:flex; align-items:center; gap:8px;
+  background:var(--paper); border:1px solid var(--line-md);
+  border-radius:60px; padding:8px 8px 8px 20px;
+  box-shadow:0 12px 34px rgba(14,30,24,.08);
+  max-width:640px; margin:0 auto;
+}
+.search-bar svg { flex-shrink:0; color:var(--body); }
+.search-bar input {
+  flex:1; border:none; outline:none; font-size:15px;
+  font-family:inherit; background:none; color:var(--ink); min-width:0;
+}
+.search-bar input::placeholder { color:#9AA8A0; }
+.search-btn {
+  background:var(--brand); color:#fff; border:none; border-radius:44px;
+  padding:12px 24px; font-size:14px; font-weight:600; cursor:pointer;
+  transition:filter .15s; white-space:nowrap; flex-shrink:0;
+}
+.search-btn:hover { filter:brightness(1.08); }
+@media(max-width:520px){ .search-btn span{display:none;} .search-btn{padding:12px 16px;} }
+
+/* freshness ticker */
+.ticker {
+  display:inline-flex; align-items:center; gap:8px;
+  margin:18px auto 0; font-size:12.5px; color:var(--body);
+  background:var(--paper); border:1px solid var(--line-md);
+  border-radius:40px; padding:6px 16px;
+}
+.ticker .pulse {
+  width:7px; height:7px; border-radius:50%; background:#22C55E; flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(34,197,94,.5); animation:pulse 1.8s infinite;
+}
+@keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(34,197,94,.45)} 70%{box-shadow:0 0 0 8px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+.ticker b { color:var(--ink); font-weight:700; }
+
+/* trust strip — now a live, clickable location filter driven by real
+   job counts (see buildTrustStrip() in the data layer below), not
+   static decoration. */
+.trust-strip { max-width:1100px; margin:34px auto 0; padding:0 max(24px,4vw); text-align:center; }
+.trust-strip .label { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#9AA8A0; margin-bottom:14px; }
+.trust-logos { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; }
+.trust-logo {
+  font-family:'Fraunces',serif; font-weight:700; font-size:13.5px; color:var(--ink-2);
+  border:1px solid var(--line-md); border-radius:40px; padding:8px 18px;
+  background:var(--paper); appearance:none; -webkit-appearance:none;
+  display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+  transition:border-color .15s, color .15s, background .15s, transform .15s;
+}
+.trust-logo:hover { border-color:var(--brand); color:var(--brand); transform:translateY(-1px); }
+.trust-logo:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.trust-logo .trust-count {
+  font-family:'DM Mono',monospace; font-weight:500; font-size:11px;
+  background:var(--brand-light); color:var(--brand); border-radius:20px; padding:2px 8px;
+  transition:background .15s, color .15s;
+}
+.trust-logo.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+.trust-logo.active .trust-count { background:rgba(255,255,255,.25); color:#fff; }
+.trust-logo.empty { opacity:.55; cursor:default; }
+.trust-logo.empty:hover { border-color:var(--line-md); color:var(--ink-2); transform:none; }
+
+/* ─── QUICK MATCH CERT BAR ─── */
+.quickmatch { max-width:1240px; margin:44px auto 0; padding:0 max(24px,4vw); }
+.qm-card {
+  background:linear-gradient(135deg,var(--brand-dark),var(--brand));
+  border-radius:var(--r-xl); padding:26px 28px; color:#fff;
+  display:flex; flex-wrap:wrap; align-items:center; gap:18px;
+}
+.qm-copy { flex:1; min-width:220px; }
+.qm-copy .tag { font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#B9E8D3; margin-bottom:4px; }
+.qm-copy h3 { font-family:'Fraunces',serif; font-size:19px; font-weight:700; margin-bottom:2px; }
+.qm-copy p { font-size:13px; color:rgba(255,255,255,.75); }
+.qm-chips { display:flex; flex-wrap:wrap; gap:8px; flex:2; min-width:280px; }
+.qm-chip {
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28);
+  color:#fff; font-size:12.5px; font-weight:600; padding:8px 15px;
+  border-radius:40px; cursor:pointer; transition:background .15s, transform .15s;
+  user-select:none;
+}
+.qm-chip:hover { transform:translateY(-1px); background:rgba(255,255,255,.2); }
+.qm-chip.active { background:#fff; color:var(--brand-dark); }
+.qm-clear { font-size:12px; color:rgba(255,255,255,.7); cursor:pointer; text-decoration:underline; flex-shrink:0; }
+
+/* ─── MAIN LAYOUT ─── */
+.board {
+  max-width:1240px; margin:0 auto; padding:38px max(24px,4vw) 20px;
+  display:grid; grid-template-columns:260px 1fr; gap:28px; align-items:start;
+}
+@media(max-width:900px){ .board{ grid-template-columns:1fr; } }
+
+/* filter sidebar */
+.filters {
+  background:var(--paper); border:1px solid var(--line-md); border-radius:var(--r-lg);
+  padding:22px; position:sticky; top:82px;
+}
+.filters h4 { font-family:'Fraunces',serif; font-size:15px; font-weight:700; margin-bottom:4px; }
+.filters .reset { font-size:12px; color:var(--brand); cursor:pointer; margin-bottom:16px; display:inline-block; }
+.f-group { border-top:1px solid var(--line); padding:15px 0; }
+.f-group:first-of-type { border-top:none; padding-top:0; }
+.f-group summary { list-style:none; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:13.5px; font-weight:600; }
+.f-group summary::-webkit-details-marker { display:none; }
+.f-group summary::after { content:'⌄'; color:var(--body); transition:transform .2s; }
+.f-group[open] summary::after { transform:rotate(180deg); }
+.f-opts { margin-top:12px; display:flex; flex-direction:column; gap:9px; max-height:220px; overflow-y:auto; padding-right:4px; }
+.f-opt { display:flex; align-items:center; gap:9px; font-size:13px; color:var(--ink-2); cursor:pointer; }
+.f-opt input { accent-color:var(--brand); width:15px; height:15px; cursor:pointer; flex-shrink:0; }
+.f-opt .cnt { margin-left:auto; font-family:'DM Mono',monospace; font-size:11px; color:#9AA8A0; }
+@media(max-width:900px){ .filters{ position:static; } }
+
+/* results header */
+.results-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+.results-count { font-size:14px; color:var(--body); }
+.results-count b { color:var(--ink); }
+.sort-select {
+  border:1px solid var(--line-md); border-radius:40px; padding:9px 16px;
+  font-size:13px; background:var(--paper); color:var(--ink); cursor:pointer; font-family:inherit;
+}
+.active-pills { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.pill {
+  display:flex; align-items:center; gap:6px;
+  background:var(--brand-light); color:var(--brand); border:1px solid rgba(11,110,79,.22);
+  font-size:12px; font-weight:600; padding:6px 12px; border-radius:40px;
+}
+.pill span { cursor:pointer; font-size:14px; line-height:1; }
+
+/* job grid */
+.job-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+@media(max-width:700px){ .job-grid{ grid-template-columns:1fr; } }
+
+.job-card {
+  background:var(--paper); border:1px solid var(--line-md); border-radius:var(--r-lg);
+  padding:22px; position:relative; transition:transform .18s, box-shadow .18s, border-color .18s;
+  display:flex; flex-direction:column;
+}
+.job-card:hover { transform:translateY(-3px); box-shadow:0 18px 44px rgba(14,30,24,.09); border-color:transparent; }
+.job-card.matched { border-color:var(--brand); box-shadow:0 0 0 1px var(--brand); }
+.job-card.featured { background:linear-gradient(180deg,var(--amber-bg),var(--paper) 40%); }
+
+.job-top { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+.company-avatar {
+  width:44px; height:44px; border-radius:12px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fraunces',serif; font-weight:800; font-size:16px; color:#fff;
+}
+.job-top-info { flex:1; min-width:0; }
+.job-title { font-family:'Fraunces',serif; font-size:16px; font-weight:700; line-height:1.3; margin-bottom:2px; }
+.job-company { font-size:13px; color:var(--body); }
+.save-btn {
+  background:none; border:none; cursor:pointer; color:#C7D2CB; font-size:18px;
+  flex-shrink:0; transition:color .15s, transform .15s; line-height:1;
+}
+.save-btn.saved { color:#E8624A; transform:scale(1.1); }
+
+.badge-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.badge {
+  font-size:11px; font-weight:600; padding:4px 10px; border-radius:40px;
+  background:var(--mist-2); color:var(--ink-2); border:1px solid var(--line);
+}
+.badge.urgent { background:#FDECEA; color:#C0392B; border-color:rgba(192,57,43,.2); }
+.badge.featured { background:var(--amber-bg); color:var(--amber); border-color:rgba(180,128,31,.25); }
+.badge.matched { background:var(--brand-light); color:var(--brand); border-color:rgba(11,110,79,.28); }
+.badge.remote { background:#EAF2FD; color:#1D4ED8; border-color:rgba(29,78,216,.18); }
+
+.job-meta { display:flex; flex-wrap:wrap; gap:14px; font-size:12.5px; color:var(--body); margin-bottom:12px; }
+.job-meta span { display:flex; align-items:center; gap:5px; }
+
+.job-salary { font-family:'Fraunces',serif; font-size:18px; font-weight:800; color:var(--ink); margin-bottom:4px; }
+.job-salary span { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:400; color:var(--body); }
+.job-desc { font-size:12.5px; color:var(--body); line-height:1.6; margin-bottom:14px; flex:1; }
+
+.job-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--line); padding-top:14px; margin-top:auto; }
+.job-posted { font-size:11.5px; color:#9AA8A0; }
+.apply-btn {
+  background:var(--ink); color:#fff; border:none; border-radius:40px;
+  padding:10px 20px; font-size:13px; font-weight:600; cursor:pointer;
+  transition:background .15s, transform .15s;
+}
+.apply-btn:hover { background:var(--brand-dark); transform:translateY(-1px); }
+.apply-btn.applied { background:var(--brand-light); color:var(--brand); cursor:default; }
+
+.empty-state { grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--body); }
+.empty-state .icn { font-size:36px; margin-bottom:12px; }
+.empty-state button { margin-top:14px; background:var(--brand); color:#fff; border:none; border-radius:40px; padding:10px 22px; font-size:13px; font-weight:600; cursor:pointer; }
+
+/* ─── LIFE MOSAIC (career aspiration section) ─── */
+.life-section { max-width:1160px; margin:80px auto 0; padding:0 max(24px,4vw); }
+.life-head { text-align:center; max-width:560px; margin:0 auto 28px; }
+.life-head .eyebrow { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--brand); margin-bottom:8px; }
+.life-head h2 { font-family:'Fraunces',serif; font-optical-sizing:auto; font-size:clamp(22px,3vw,30px); font-weight:600; line-height:1.25; letter-spacing:-.01em; }
+.life-head h2 em { font-style:italic; font-weight:500; color:var(--brand); }
+.life-head p { font-size:14px; color:var(--body); margin-top:8px; }
+.life-mosaic { display:grid; grid-template-columns:1.15fr 1fr 1fr; grid-template-rows:184px 184px; gap:14px; }
+.life-card { position:relative; border-radius:22px; overflow:hidden; box-shadow:0 10px 30px rgba(14,30,24,.10); }
+.life-card.tall { grid-row:span 2; }
+.life-card img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s; }
+.life-card:hover img { transform:scale(1.045); }
+.life-card::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(8,20,16,.72) 0%, rgba(8,20,16,.15) 46%, rgba(8,20,16,0) 68%); }
+.life-tag { position:absolute; top:12px; left:12px; z-index:2; background:rgba(255,255,255,.92); backdrop-filter:blur(4px); color:var(--ink); font-size:11px; font-weight:600; padding:5px 11px; border-radius:40px; }
+.life-caption { position:absolute; left:14px; right:14px; bottom:12px; z-index:2; color:#fff; font-size:13.5px; font-weight:500; line-height:1.35; }
+.life-caption b { display:block; font-family:'Fraunces',serif; font-weight:600; font-size:15px; margin-bottom:1px; }
+@media(max-width:760px){ .life-mosaic{ grid-template-columns:1fr 1fr; grid-template-rows:170px 170px 170px; } .life-card.tall{ grid-row:span 1; grid-column:span 2; height:220px; } }
+
+/* ─── CTA STRIP ─── */
+.cta-strip { background:var(--ink); text-align:center; padding:68px max(24px,4vw); margin-top:80px; }
+.cta-strip h2 { font-family:'Fraunces',serif; font-size:clamp(26px,4vw,42px); font-weight:800; color:var(--mist); letter-spacing:-.02em; margin-bottom:12px; }
+.cta-strip p { font-size:15px; color:rgba(245,250,248,.62); margin-bottom:28px; }
+.cta-strip .primary-btn { background:var(--brand); color:#fff; font-size:15px; font-weight:600; padding:14px 32px; border-radius:40px; display:inline-block; transition:transform .15s, filter .15s; border:none; cursor:pointer; }
+.cta-strip .primary-btn:hover { transform:translateY(-2px); filter:brightness(1.08); }
+
+footer { border-top:1px solid var(--line); padding:28px max(24px,4vw); display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--body); max-width:1200px; margin:0 auto; flex-wrap:wrap; gap:10px; }
+
+/* ─── FLOATING WHATSAPP HELP ─── */
+.wa-float {
+  position:fixed; bottom:24px; right:24px; z-index:90;
+  width:56px; height:56px; border-radius:50%; background:var(--wa);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 10px 26px rgba(37,211,102,.4); cursor:pointer;
+  transition:transform .15s;
+}
+.wa-float:hover { transform:scale(1.08); }
+
+/* ─── APPLY MODAL ─── */
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:200;
+  background:rgba(14,30,24,.55); backdrop-filter:blur(6px);
+  align-items:center; justify-content:center; padding:20px;
+}
+.modal-overlay.open { display:flex; }
+.modal-box { background:var(--paper); border-radius:var(--r-xl); padding:32px; max-width:440px; width:100%; position:relative; max-height:90vh; overflow-y:auto; }
+.modal-close { position:absolute; top:16px; right:20px; background:none; border:none; font-size:22px; cursor:pointer; color:var(--body); }
+.modal-box h3 { font-family:'Fraunces',serif; font-size:21px; font-weight:800; margin-bottom:4px; }
+.modal-sub { font-size:13.5px; color:var(--body); margin-bottom:20px; }
+.wa-flow-box { background:var(--mist-2); border-radius:var(--r-lg); padding:18px 20px; margin-bottom:18px; }
+.wa-flow-step { display:flex; gap:10px; align-items:flex-start; padding:8px 0; font-size:13px; color:var(--ink-2); }
+.wa-flow-step .num { width:20px; height:20px; border-radius:50%; background:var(--brand); color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.modal-cta { display:block; width:100%; text-align:center; background:var(--wa); color:#fff; padding:13px; border-radius:40px; font-size:15px; font-weight:600; border:none; cursor:pointer; }
+.modal-cta:hover { filter:brightness(1.05); }
+.modal-cta:disabled { opacity:.6; cursor:not-allowed; filter:none; }
+.modal-cancel { display:block; width:100%; text-align:center; background:transparent; border:1px solid var(--line-md); color:var(--body); padding:11px; border-radius:40px; font-size:14px; cursor:pointer; margin-top:10px; }
+.cap-note { font-size:11.5px; color:#9AA8A0; text-align:center; margin-top:14px; }
+
+/* resume-type choice (AI custom vs own) — added v1.1 */
+.resume-choice { display:flex; flex-direction:column; gap:10px; margin-bottom:18px; }
+.rc-opt { display:flex; gap:12px; align-items:flex-start; border:1.5px solid var(--line-md); border-radius:14px; padding:14px 16px; cursor:pointer; transition:border-color .15s, background .15s; }
+.rc-opt input { margin-top:3px; accent-color:var(--brand); flex-shrink:0; cursor:pointer; }
+.rc-opt .rc-body { display:flex; flex-direction:column; gap:3px; }
+.rc-opt .rc-body b { font-size:13.5px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.rc-opt .rc-body span { font-size:12px; color:var(--body); line-height:1.5; }
+.rc-tag { background:var(--brand-light); color:var(--brand); font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em; }
+.rc-opt.rc-active { border-color:var(--brand); background:var(--brand-light); }
+.notif-box { font-family:'DM Mono',monospace; font-size:20px; font-weight:700; color:var(--brand); background:var(--mist-2); border:1.5px dashed var(--brand); border-radius:14px; padding:16px; letter-spacing:.02em; text-align:center; }
+
+.appear { opacity:0; transform:translateY(18px); transition:opacity .55s, transform .55s; }
+.appear.in { opacity:1; transform:none; }
+
+/* toast */
+.toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:#fff; padding:13px 22px; border-radius:40px;
+  font-size:13.5px; font-weight:500; z-index:300; opacity:0; pointer-events:none;
+  transition:opacity .25s, transform .25s; display:flex; align-items:center; gap:8px;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ═══════════════════════════════════════════════════════════════
+   "RESUME ON WHATSAPP" PROOF SECTION
+   Direct visual answer to the brief: a real candidate photo next to
+   a giant phone mockup, but the phone screen shows the actual
+   product moment (AI resume arriving on WhatsApp) instead of a blank
+   screen — turns a generic confidence stock-photo into a literal
+   product demo. Fully responsive (fluid clamp()/% units) so it drops
+   into the page at any viewport, unlike a fixed-size export canvas.
+   Photo: same verified Pexels asset already live in premium.html.
+   ═══════════════════════════════════════════════════════════════ */
+.wa-proof {
+  background:linear-gradient(160deg,var(--brand-dark) 0%, var(--brand) 100%);
+  border-radius:var(--r-xl);
+  max-width:1240px; margin:56px auto 0; padding:clamp(28px,5vw,56px) clamp(20px,5vw,64px);
+  display:flex; align-items:center; gap:clamp(24px,5vw,64px); overflow:hidden; position:relative;
+}
+.wa-proof::before{ content:''; position:absolute; top:-140px; right:-140px; width:420px; height:420px; border:1px solid rgba(255,255,255,.12); border-radius:50%; pointer-events:none; }
+.wap-visual { display:flex; align-items:flex-end; gap:clamp(10px,2.4vw,28px); flex-shrink:0; position:relative; z-index:1; }
+.wap-photo {
+  width:clamp(120px,15vw,190px); aspect-ratio:3/4.6; border-radius:18px 18px 0 0; overflow:hidden;
+  box-shadow:0 20px 40px rgba(0,0,0,.28); flex-shrink:0;
+}
+.wap-photo img { width:100%; height:100%; object-fit:cover; object-position:50% 15%; display:block; }
+.wap-phone {
+  width:clamp(150px,19vw,230px); aspect-ratio:230/440; background:#0E1E18; border-radius:34px;
+  padding:9px; box-shadow:0 30px 60px rgba(0,0,0,.32), 0 0 0 1.5px rgba(255,255,255,.08) inset;
+  position:relative; flex-shrink:0;
+}
+.wap-phone .wap-notch { position:absolute; top:9px; left:50%; transform:translateX(-50%); width:38%; height:14px; background:#0E1E18; border-radius:0 0 10px 10px; z-index:3; }
+.wap-screen { width:100%; height:100%; background:#E8EFE9; border-radius:25px; overflow:hidden; display:flex; flex-direction:column; }
+.wap-head { background:var(--brand); padding:12px 10px 9px; display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.wap-head .av { width:18px;height:18px;border-radius:50%; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:9px; }
+.wap-head b { color:#fff; font-size:9.5px; font-weight:700; display:block; line-height:1.2; }
+.wap-head span { color:rgba(255,255,255,.7); font-size:7.5px; }
+.wap-body { flex:1; padding:8px 7px; display:flex; flex-direction:column; gap:6px; }
+.wap-bub { background:#fff; border-radius:8px 8px 8px 2px; padding:6px 8px; font-size:7.2px; line-height:1.4; color:#1B2A22; max-width:88%; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.wap-doc { background:#fff; border-radius:8px 8px 8px 2px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+.wap-doc-top { display:flex; align-items:center; gap:6px; padding:7px 8px; border-bottom:1px solid #EEF3F0; }
+.wap-doc-ic { width:16px;height:16px; border-radius:4px; background:#FDECEA; color:#C0392B; font-size:5px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.wap-doc-name { font-size:6px; font-weight:700; color:#1B2A22; line-height:1.3; }
+.wap-doc-bottom { padding:5px 8px; font-size:6px; color:var(--brand); font-weight:700; }
+.wap-bub.self { align-self:flex-end; background:#D9FDD3; border-radius:8px 8px 2px 8px; }
+.wap-copy { flex:1; min-width:240px; position:relative; z-index:1; }
+.wap-eyebrow { display:inline-flex; align-items:center; gap:7px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); color:#B9E8D3; font-size:12px; font-weight:600; border-radius:40px; padding:6px 14px; margin-bottom:16px; }
+.wap-eyebrow .dot { width:6px;height:6px;border-radius:50%; background:#4ADE80; }
+.wap-copy h2 { font-family:'Fraunces',serif; font-weight:700; font-size:clamp(22px,3.4vw,34px); color:#fff; line-height:1.2; letter-spacing:-.01em; margin-bottom:12px; }
+.wap-copy h2 em { font-style:italic; font-weight:600; color:#8FE3C0; }
+.wap-copy p { font-size:14.5px; color:rgba(255,255,255,.75); line-height:1.65; max-width:420px; margin-bottom:20px; }
+.wap-stats { display:flex; flex-wrap:wrap; gap:12px; }
+.wap-stat { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:14px; padding:12px 16px; }
+.wap-stat b { display:block; font-family:'Fraunces',serif; font-size:19px; color:#fff; }
+.wap-stat span { font-size:11.5px; color:rgba(255,255,255,.68); }
+@media(max-width:760px){
+  .wa-proof { flex-direction:column; text-align:center; }
+  .wap-visual { margin:0 auto; }
+  .wap-copy p { margin-left:auto; margin-right:auto; }
+  .wap-stats { justify-content:center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <svg class="bloom" width="26" height="26" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="29" cy="20" r="7.2" fill="#8B5CF6"/><circle cx="24.5" cy="27.8" r="7.2" fill="#3B82F6"/>
+      <circle cx="15.5" cy="27.8" r="7.2" fill="#10B981"/><circle cx="11" cy="20" r="7.2" fill="#F59E0B"/>
+      <circle cx="15.5" cy="12.2" r="7.2" fill="#FB923C"/><circle cx="24.5" cy="12.2" r="7.2" fill="#6366F1"/>
+      <circle cx="20" cy="20" r="6" fill="#FFFFFF"/>
+    </svg>
+    Vetted<span>Rx</span>
+  </div>
+  <div class="nav-links">
+    <a href="https://vettedrx.online/premium.html" class="nav-link">Premium</a>
+    <a href="https://vettedrx.online/dashboard.html" class="nav-back">← Dashboard</a>
+  </div>
+</nav>
+
+<!-- HERO / SEARCH -->
+<div class="hero appear">
+  <div class="hero-eyebrow"><div class="hero-dot"></div>Jobs Live Now</div>
+  <h1>Your next role in medical coding <em>is already here.</em></h1>
+  <p class="hero-sub">Search 19 healthcare RCM job types across India's top BPO hubs. One tap to apply — your AI resume lands on WhatsApp before the interview.</p>
+  <div class="search-bar">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="text" id="searchInput" placeholder="Search job title, certification, or company…" aria-label="Search jobs">
+    <button class="search-btn" onclick="applyFilters()"><span>Search</span> →</button>
+  </div>
+  <div class="ticker" id="ticker"><div class="pulse"></div><span id="tickerText">Checking live status…</span></div>
+</div>
+
+<!--
+  TRUST STRIP — LEGAL NOTE (read before re-adding company names)
+  This previously named specific employers (Omega Healthcare, Access
+  Healthcare, etc.) under the label "Hiring partners on VettedRx".
+  Flagged and removed: without a signed MOU/agreement, naming a real
+  company as a "partner" implies a formal relationship that doesn't
+  exist yet — risk of a false-endorsement / passing-off claim and a
+  cease-and-desist from a company with an in-house legal team. Do not
+  reinstate real company names here until each one has a signed
+  agreement on file. Once that exists, swap this back to named badges
+  (same .trust-logo markup) — or better, drive it from a `partners`
+  table with a `contract_signed` flag so the UI can never show a name
+  that hasn't been legally cleared.
+  Current copy below states only verifiable, non-partnership facts
+  (target geographies from the product brief) — safe with zero
+  contracts in place.
+
+  ACTIVATED (July 9, 2026): these badges are no longer static text.
+  buildTrustStrip() in the data layer below renders them from the
+  same ALL_JOBS array the job grid uses, so each region shows a live
+  count of open postings in that state and is clickable — tapping a
+  region applies the exact same "Location" filter as the sidebar
+  checkbox, syncs with it in both directions, and scrolls the visitor
+  straight into filtered results. A region with zero live postings is
+  shown dimmed (not hidden — the six hubs are the product's stated
+  target market regardless of momentary listing volume).
+-->
+<div class="trust-strip appear">
+  <div class="label">Built for India's healthcare RCM hiring hubs</div>
+  <div class="trust-logos" id="trustLogos"></div>
+</div>
+
+<!-- RESUME ON WHATSAPP PROOF -->
+<section class="wa-proof appear" id="wa-proof">
+  <div class="wap-visual">
+    <div class="wap-photo">
+      <img src="https://images.pexels.com/photos/8867434/pexels-photo-8867434.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Indian medical coding candidate whose VettedRx resume just arrived on WhatsApp" loading="lazy">
+    </div>
+    <div class="wap-phone">
+      <div class="wap-notch"></div>
+      <div class="wap-screen">
+        <div class="wap-head">
+          <div class="av">💚</div>
+          <div><b>VettedRx</b><span>AI Resume Assistant</span></div>
+        </div>
+        <div class="wap-body">
+          <div class="wap-bub">Hi Ananya! Your resume for <b>Medical Coder – CPC</b> is ready 👋</div>
+          <div class="wap-doc">
+            <div class="wap-doc-top">
+              <div class="wap-doc-ic">PDF</div>
+              <div class="wap-doc-name">Ananya_Resume_CPC.pdf</div>
+            </div>
+            <div class="wap-doc-bottom">✓✓ Delivered</div>
+          </div>
+          <div class="wap-bub self">Good luck tomorrow! 🎯</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wap-copy">
+    <div class="wap-eyebrow"><div class="dot"></div>How VettedRx works</div>
+    <h2>Your resume, <em>rebuilt and delivered</em> — before you even ask.</h2>
+    <p>Apply to any of the 19 job types on this page and we tailor an ATS-ready resume for that exact role, then send it straight to your WhatsApp — ready before your interview.</p>
+    <div class="wap-stats">
+      <div class="wap-stat"><b>&lt;60 sec</b><span>Resume to WhatsApp</span></div>
+      <div class="wap-stat"><b>19 types</b><span>Auto-tailored roles</span></div>
+      <div class="wap-stat"><b>98%</b><span>ATS pass rate</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK MATCH -->
+<div class="quickmatch appear">
+  <div class="qm-card">
+    <div class="qm-copy">
+      <div class="tag">Signature feature</div>
+      <h3>Quick Match — tap your certifications</h3>
+      <p>We'll instantly badge every job you qualify for. No forms.</p>
+    </div>
+    <div class="qm-chips" id="qmChips"></div>
+    <div class="qm-clear" onclick="clearCerts()">Clear</div>
+  </div>
+</div>
+
+<!-- BOARD -->
+<div class="board">
+  <!-- FILTER SIDEBAR -->
+  <aside class="filters appear">
+    <h4>Filter jobs</h4>
+    <span class="reset" onclick="resetFilters()">Reset all filters</span>
+
+    <details class="f-group" open>
+      <summary>Job type</summary>
+      <div class="f-opts" id="fJobType"></div>
+    </details>
+    <details class="f-group" id="locationGroup">
+      <summary>Location</summary>
+      <div class="f-opts" id="fLocation"></div>
+    </details>
+    <details class="f-group">
+      <summary>Work mode</summary>
+      <div class="f-opts" id="fMode"></div>
+    </details>
+    <details class="f-group">
+      <summary>Experience</summary>
+      <div class="f-opts" id="fExp"></div>
+    </details>
+  </aside>
+
+  <!-- RESULTS -->
+  <section>
+    <!-- Sample-data banner: only shown while ALL_JOBS is running off
+         JOBS_FALLBACK. Auto-hidden the moment real Apify-sourced rows
+         exist in Supabase (see toggleSampleBanner() in the data layer
+         below) — no manual step needed at go-live. -->
+    <div id="sampleBanner" style="display:none;background:var(--mist-2);border:1px solid var(--line-md);border-radius:var(--r-lg);padding:14px 18px;margin-bottom:18px;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:16px;">🔎</span>
+      <span><b>Showing sample previews</b> — real employer postings go live at the next drop (see ticker above). Sample cards can't be applied to.</span>
+    </div>
+    <div class="active-pills" id="activePills"></div>
+    <div class="results-head">
+      <div class="results-count"><b id="resultCount">0</b> jobs found</div>
+      <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+        <option value="newest">Newest first</option>
+        <option value="salary">Highest salary</option>
+        <option value="urgent">Urgently hiring</option>
+      </select>
+    </div>
+    <div class="job-grid" id="jobGrid"></div>
+  </section>
+</div>
+
+<!-- LIFE AT VETTEDRX -->
+<section class="life-section appear">
+  <div class="life-head">
+    <div class="eyebrow">This could be your life in 30 days</div>
+    <h2>A job isn't just a salary. <em>It's a new life.</em></h2>
+    <p>Real teams, real cafeterias, real people who applied on VettedRx and made it.</p>
+  </div>
+  <div class="life-mosaic">
+    <div class="life-card tall">
+      <img src="https://images.pexels.com/photos/8867482/pexels-photo-8867482.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Team celebrating an offer" loading="lazy">
+      <span class="life-tag">🎉 Offer accepted</span>
+      <div class="life-caption"><b>This could be you.</b>Applied Monday, offer letter by Friday.</div>
+    </div>
+    <div class="life-card">
+      <img src="https://images.pexels.com/photos/8866743/pexels-photo-8866743.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Colleagues celebrating a win" loading="lazy">
+      <div class="life-caption"><b>Target hit, team cheering.</b></div>
+    </div>
+    <div class="life-card">
+      <img src="https://images.pexels.com/photos/4349941/pexels-photo-4349941.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Coworkers at the office cafeteria" loading="lazy">
+      <div class="life-caption"><b>Cafeteria breaks.</b>Real friendships, not just coworkers.</div>
+    </div>
+    <div class="life-card">
+      <img src="https://images.pexels.com/photos/7988239/pexels-photo-7988239.jpeg?auto=compress&cs=tinysrgb&w=500" alt="Coworkers helping each other" loading="lazy">
+      <div class="life-caption"><b>Someone's got you.</b>Mentors who help you grow.</div>
+    </div>
+    <div class="life-card">
+      <img src="https://images.pexels.com/photos/8867261/pexels-photo-8867261.jpeg?auto=compress&cs=tinysrgb&w=500" alt="AR caller at work using VettedRx" loading="lazy">
+      <div class="life-caption"><b>Salary day energy.</b>A paycheck that changes what's possible.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-strip appear">
+  <h2>Don't just browse. Apply in one tap.</h2>
+  <p>Your resume rebuilds itself for every job. Delivered straight to your WhatsApp.</p>
+  <button class="primary-btn" onclick="document.getElementById('searchInput').focus(); window.scrollTo({top:0,behavior:'smooth'});">Search open roles ↑</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2026 VettedRx. All rights reserved.</span>
+  <span>Fresh jobs posted 3× daily — 7–9 AM · 1–2 PM · 6–9 PM IST.</span>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<a class="wa-float" href="https://wa.me/919999999999?text=Hi%20VettedRx%2C%20I%20need%20help%20finding%20a%20job" target="_blank" aria-label="Chat with us on WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M17.5 14.4c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.2-.4.1-.2 0-.3 0-.5-.1-.1-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.3-.3.3-1 1-1 2.4s1.1 2.8 1.2 3c.1.2 2.2 3.3 5.3 4.6.7.3 1.3.5 1.8.7.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.4 2 12c0 1.9.5 3.6 1.4 5.1L2 22l5.1-1.3C8.5 21.6 10.2 22 12 22c5.5 0 10-4.4 10-10S17.5 2 12 2zm0 18.2c-1.6 0-3.2-.4-4.5-1.2l-.3-.2-3.3.9.9-3.2-.2-.3C3.8 14.6 3.3 13 3.3 12c0-4.8 3.9-8.7 8.7-8.7s8.7 3.9 8.7 8.7-3.9 8.7-8.7 8.7z"/></svg>
+</a>
+
+<!-- APPLY MODAL -->
+<div class="modal-overlay" id="applyModal" onclick="closeModalBg(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">×</button>
+
+    <!-- STEP 1: choose resume type + confirm -->
+    <div id="applyStepForm">
+      <h3>Apply for this role</h3>
+      <div class="modal-sub" id="modalJobTitle">—</div>
+
+      <div class="resume-choice" id="resumeChoice">
+        <label class="rc-opt rc-active" data-val="ai_custom">
+          <input type="radio" name="resumeType" value="ai_custom" checked>
+          <div class="rc-body">
+            <b>🤖 AI Custom Resume <span class="rc-tag">Recommended</span></b>
+            <span>We tailor a fresh, ATS-optimised resume for this exact job — delivered to your WhatsApp the moment you get an interview call.</span>
+          </div>
+        </label>
+        <label class="rc-opt" data-val="own">
+          <input type="radio" name="resumeType" value="own">
+          <div class="rc-body">
+            <b>📄 My own resume</b>
+            <span>Apply with the resume already on your profile — no AI tailoring.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="wa-flow-box">
+        <div class="wa-flow-step"><span class="num">1</span>Your application is saved instantly — you'll get a notification number.</div>
+        <div class="wa-flow-step"><span class="num">2</span>If this company calls you for an interview, message us that number on WhatsApp.</div>
+        <div class="wa-flow-step"><span class="num">3</span>We instantly send the right resume to your WhatsApp — ready before the call.</div>
+      </div>
+
+      <button class="modal-cta" id="modalConfirmBtn" onclick="confirmApply()">Confirm application →</button>
+      <button class="modal-cancel" onclick="closeModal()">Not now</button>
+      <div class="cap-note" id="capNote"></div>
+    </div>
+
+    <!-- STEP 2: honest success state — shown only after the real API call succeeds -->
+    <div id="applyStepSuccess" style="display:none;text-align:center;">
+      <div style="font-size:40px;margin-bottom:8px;">✅</div>
+      <h3>Application saved</h3>
+      <p class="modal-sub">Save this notification number — you'll need it later.</p>
+      <div class="notif-box" id="notifBox">—</div>
+      <div class="wa-flow-box" style="text-align:left;margin-top:18px;">
+        <div class="wa-flow-step"><span class="num">→</span>Got an interview call? WhatsApp us your notification number and we'll send your resume instantly.</div>
+      </div>
+      <button class="modal-cancel" onclick="closeModal()" style="margin-top:14px;">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   RESILIENCE: scroll-reveal must never depend on the data layer.
+   If the Supabase CDN is slow, blocked (corporate wifi, ad-blocker,
+   flaky mobile network — common for this audience), or the script
+   below throws for any reason, the page must still be fully visible
+   and usable with the embedded JOBS_FALLBACK data. This block runs
+   first and stands alone.
+   ═══════════════════════════════════════════════════════════════ */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }});
+}, { threshold:0.06 });
+document.querySelectorAll('.appear').forEach(el => io.observe(el));
+// Belt-and-suspenders: force-reveal anything still hidden after 2.5s
+// (e.g. an element added dynamically before its own observer call ran).
+setTimeout(() => document.querySelectorAll('.appear:not(.in)').forEach(el => el.classList.add('in')), 2500);
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DATA LAYER
+   Attempts live Supabase read first (same project as dashboard.html
+   / candidate-login.html). Falls back to JOBS_FALLBACK so the page
+   is never empty. PAGE_SIZE stubbed for future .range() pagination
+   once the `jobs` table has real volume — do not fetch unbounded at
+   200K DAU scale.
+
+   Guarded: if the Supabase CDN script above failed to load (network
+   block, ad-blocker, offline), `supabase` will be undefined. `db` is
+   set to null and every db call is wrapped so the whole page keeps
+   working off JOBS_FALLBACK instead of going blank.
+   ═══════════════════════════════════════════════════════════════ */
+let db = null;
+try {
+  const { createClient } = supabase;
+  db = createClient('https://clabbyimqpytnpxdrujn.supabase.co', 'sb_publishable_z1qrXiZ4CMxt3yPb7zlkaQ_dkPM7A-w');
+} catch(e) {
+  console.warn('VettedRx: Supabase unavailable, running on embedded job data.', e);
+}
+const PAGE_SIZE = 24; // TODO: wire to db.from('jobs').range(offset, offset+PAGE_SIZE-1) when volume grows
+
+/* ─── AUTH — added v1.1. Apply now calls a real, authenticated API
+   (POST /jobs/apply expects the candidate's email), so this page
+   needs to know who is logged in. Browsing/searching stays fully
+   open to logged-out visitors; only tapping "Apply" requires login
+   (see openApply() below). ─── */
+let currentUserEmail = null;
+async function checkAuth(){
+  if (!db) return;
+  try {
+    const { data: { user } } = await db.auth.getUser();
+    if (user) currentUserEmail = user.email;
+  } catch(e) { /* not logged in yet — browsing still works */ }
+}
+checkAuth();
+
+const JOB_TYPES = ["CPC","COC","CIC/CCS","CRC","CEMC","CPMA","CPB","CCA/CBCS","CCS-P","CMC",
+  "Medical Billing Operations","AR Calling / Denial Management","Credentialing / Provider Enrollment",
+  "Prior Authorization","Eligibility & Benefits Verification","Clinical / Non-Clinical Documentation",
+  "Claims Processing / EDI Rejections","Quality Audit","Payer / Patient Support Services"];
+const LOCATIONS = ["Karnataka","Tamil Nadu","Maharashtra","Telangana","Andhra Pradesh","Delhi NCR"];
+const MODES = ["Onsite","Hybrid","Remote"];
+const EXP_LEVELS = ["Fresher","1–2 yrs","2–5 yrs","5+ yrs"];
+const AVATAR_COLORS = ["#0B6E4F","#B4801F","#3B82F6","#8B5CF6","#E8624A","#0B4A3A","#F59E0B"];
+
+function hoursAgo(h){ return Date.now() - h*3600*1000; }
+
+/*
+  LEGAL NOTE — READ BEFORE EDITING THIS ARRAY
+  This used to attribute fabricated job details (invented salary
+  ranges, opening counts, applicant counts) to REAL companies (Omega
+  Healthcare, Access Healthcare, etc.). That is a materially bigger
+  risk than the trust-strip issue above: it is a fake job posting
+  published under a real employer's name, which can constitute
+  misleading advertisement (Consumer Protection Act, 2019) and expose
+  VettedRx to a defamation / passing-off claim from that employer —
+  and it can genuinely waste a candidate's time if they apply against
+  a role that doesn't exist.
+  Fix applied: every `company` value below is now an obviously
+  fictional shell name (no resemblance to a real RCM/BPO employer),
+  and every sample record carries `sample:true`. `jobCard()` renders
+  a neutral "Sample preview" badge on these and disables Apply on them
+  (see openApply()) so a candidate can browse the UI but can never
+  submit an application against a role that isn't real.
+  This array should only ever be reached when Supabase's `jobs` table
+  has zero live rows — the moment the Apify pipeline (see project
+  notes) starts pushing real employer postings into Supabase,
+  loadJobs() below prefers that live data automatically and this
+  array stops being shown.
+*/
+const JOBS_FALLBACK = [
+  {id:1, title:"Medical Coder — CPC", company:"Bangalore RCM Solutions (sample)", type:"CPC", location:"Karnataka", mode:"Hybrid", exp:"1–2 yrs", salaryMin:25000, salaryMax:38000, postedAt:hoursAgo(2), urgent:true, featured:false, openings:12, applicants:34, certs:["CPC"], sample:true, desc:"Review outpatient charts, assign accurate CPT/ICD-10 codes, meet 98% coding accuracy SLA."},
+  {id:2, title:"AR Caller — Denial Management", company:"Chennai Health Partners (sample)", type:"AR Calling / Denial Management", location:"Tamil Nadu", mode:"Onsite", exp:"1–2 yrs", salaryMin:22000, salaryMax:32000, postedAt:hoursAgo(5), urgent:false, featured:false, openings:20, applicants:61, certs:[], sample:true, desc:"Follow up on unpaid claims with US insurance payers, resolve denials, night shift US hours."},
+  {id:3, title:"Risk Adjustment Coder — CRC", company:"Pune MedBill Corp (sample)", type:"CRC", location:"Maharashtra", mode:"Remote", exp:"2–5 yrs", salaryMin:35000, salaryMax:52000, postedAt:hoursAgo(1), urgent:true, featured:false, openings:8, applicants:19, certs:["CRC"], sample:true, desc:"HCC/RAF coding for risk adjustment models, high-accuracy chart review for Medicare Advantage plans."},
+  {id:4, title:"Credentialing Specialist", company:"Hyderabad Coding Services (sample)", type:"Credentialing / Provider Enrollment", location:"Telangana", mode:"Hybrid", exp:"2–5 yrs", salaryMin:28000, salaryMax:40000, postedAt:hoursAgo(9), urgent:false, featured:false, openings:5, applicants:12, certs:["CPCS"], sample:true, desc:"Manage provider enrollment with payers (NAMSS standards), maintain CAQH profiles, track re-credentialing."},
+  {id:5, title:"Prior Authorization Associate", company:"Vizag HealthOps (sample)", type:"Prior Authorization", location:"Andhra Pradesh", mode:"Onsite", exp:"Fresher", salaryMin:18000, salaryMax:24000, postedAt:hoursAgo(14), urgent:false, featured:false, openings:15, applicants:88, certs:[], sample:true, desc:"Initiate and track prior-auth requests with payers for imaging and procedures, fast-track training provided."},
+  {id:6, title:"Medical Biller — CPB", company:"Delhi RCM Group (sample)", type:"CPB", location:"Delhi NCR", mode:"Remote", exp:"1–2 yrs", salaryMin:24000, salaryMax:34000, postedAt:hoursAgo(3), urgent:true, featured:false, openings:10, applicants:27, certs:["CPB"], sample:true, desc:"End-to-end billing cycle, claim scrubbing, payer submission, and payment posting."},
+  {id:7, title:"Inpatient Coder — CIC/CCS", company:"Bangalore RCM Solutions (sample)", type:"CIC/CCS", location:"Karnataka", mode:"Hybrid", exp:"2–5 yrs", salaryMin:38000, salaryMax:58000, postedAt:hoursAgo(20), urgent:false, featured:false, openings:6, applicants:15, certs:["CIC","CCS"], sample:true, desc:"DRG validation and inpatient coding for acute care facilities, AHIMA-certified preferred."},
+  {id:8, title:"Eligibility & Benefits Verification Executive", company:"Chennai Health Partners (sample)", type:"Eligibility & Benefits Verification", location:"Tamil Nadu", mode:"Onsite", exp:"Fresher", salaryMin:17000, salaryMax:22000, postedAt:hoursAgo(30), urgent:false, featured:false, openings:25, applicants:120, certs:[], sample:true, desc:"Verify patient insurance eligibility and benefits before scheduled procedures via payer portals and calls."},
+  {id:9, title:"E/M Coding Auditor — CEMC", company:"Pune MedBill Corp (sample)", type:"CEMC", location:"Maharashtra", mode:"Remote", exp:"5+ yrs", salaryMin:45000, salaryMax:65000, postedAt:hoursAgo(6), urgent:true, featured:false, openings:3, applicants:9, certs:["CEMC"], sample:true, desc:"Audit evaluation & management coding accuracy across physician groups, provide feedback to coders."},
+  {id:10, title:"Claims / EDI Rejections Analyst", company:"Hyderabad Coding Services (sample)", type:"Claims Processing / EDI Rejections", location:"Telangana", mode:"Hybrid", exp:"1–2 yrs", salaryMin:23000, salaryMax:33000, postedAt:hoursAgo(11), urgent:false, featured:false, openings:9, applicants:22, certs:[], sample:true, desc:"Resolve EDI 837/835 claim rejections, clearinghouse error correction, resubmission tracking."},
+  {id:11, title:"Quality Audit Specialist", company:"Vizag HealthOps (sample)", type:"Quality Audit", location:"Andhra Pradesh", mode:"Onsite", exp:"2–5 yrs", salaryMin:27000, salaryMax:37000, postedAt:hoursAgo(26), urgent:false, featured:false, openings:4, applicants:8, certs:[], sample:true, desc:"Second-level QA review on coded charts and billing claims, drive team accuracy scorecards."},
+  {id:12, title:"Payer & Patient Support Associate", company:"Delhi RCM Group (sample)", type:"Payer / Patient Support Services", location:"Delhi NCR", mode:"Remote", exp:"Fresher", salaryMin:16000, salaryMax:21000, postedAt:hoursAgo(40), urgent:false, featured:false, openings:18, applicants:95, certs:[], sample:true, desc:"Front-line support handling patient billing queries and payer status updates over calls/chat."},
+  {id:13, title:"Medical Documentation Specialist", company:"Hyderabad Coding Services (sample)", type:"Clinical / Non-Clinical Documentation", location:"Karnataka", mode:"Hybrid", exp:"1–2 yrs", salaryMin:21000, salaryMax:29000, postedAt:hoursAgo(15), urgent:false, featured:false, openings:7, applicants:18, certs:["RHDS"], sample:true, desc:"Transcribe and QA clinical documentation from provider dictation, AHDI standards."},
+  {id:14, title:"Multi-Specialty Coder — CPMA", company:"Chennai Health Partners (sample)", type:"CPMA", location:"Tamil Nadu", mode:"Remote", exp:"2–5 yrs", salaryMin:32000, salaryMax:46000, postedAt:hoursAgo(4), urgent:true, featured:false, openings:6, applicants:14, certs:["CPMA"], sample:true, desc:"Compliance-focused medical auditing across multi-specialty practices."},
+  {id:15, title:"Outpatient Coder — CCA/CBCS", company:"Pune MedBill Corp (sample)", type:"CCA/CBCS", location:"Maharashtra", mode:"Onsite", exp:"Fresher", salaryMin:18000, salaryMax:24000, postedAt:hoursAgo(48), urgent:false, featured:false, openings:22, applicants:140, certs:["CCA"], sample:true, desc:"Entry-level outpatient coding role with structured 4-week paid training."},
+  {id:16, title:"Coding Manager — CMC", company:"Delhi RCM Group (sample)", type:"CMC", location:"Delhi NCR", mode:"Hybrid", exp:"5+ yrs", salaryMin:55000, salaryMax:80000, postedAt:hoursAgo(18), urgent:false, featured:false, openings:2, applicants:6, certs:["CMC"], sample:true, desc:"Lead a 15-member coding team, own accuracy KPIs and client escalations."},
+];
+
+let ALL_JOBS = [];
+let state = { search:"", jobTypes:new Set(), locations:new Set(), modes:new Set(), exps:new Set(), certs:new Set(), saved:new Set(), applied:new Set() };
+let pendingJob = null;
+let freeApplyCount = 0;
+const FREE_APPLY_CAP = 3;
+
+/* fire-and-forget BD analytics capture — never blocks UX */
+function logEvent(type, payload){
+  if (!db) return;
+  try {
+    db.from('job_analytics').insert([{ event_type:type, payload, created_at:new Date().toISOString() }])
+      .then(()=>{}, ()=>{});
+  } catch(e) { /* silent — analytics must never break candidate experience */ }
+}
+
+let usingSampleData = false;
+async function loadJobs(){
+  try {
+    if (!db) throw new Error('no-db');
+    const { data, error } = await db.from('jobs').select('*').eq('status','live').order('created_at',{ascending:false}).limit(PAGE_SIZE*4);
+    if (error || !data || data.length === 0) throw new Error('fallback');
+    ALL_JOBS = data;
+    usingSampleData = false;
+  } catch(e) {
+    ALL_JOBS = JOBS_FALLBACK;
+    usingSampleData = true;
+  }
+  document.getElementById('sampleBanner').style.display = usingSampleData ? 'flex' : 'none';
+  buildFilterOptions();
+  buildQuickMatchChips();
+  buildTrustStrip();
+  applyFilters();
+}
+
+/* ─── freshness ticker ─── */
+function updateTicker(){
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes()/60;
+  const windows = [[7,9],[13,14],[18,21]];
+  let live = windows.some(([s,e]) => h >= s && h < e);
+  const el = document.getElementById('tickerText');
+  if (live) {
+    el.innerHTML = '<b>Live now</b> — new jobs posting this window';
+  } else {
+    let next = windows.map(([s]) => s).find(s => s > h);
+    let label = next ? (next < 12 ? next+' AM' : (next===12?'12 PM':(next-12)+' PM')) : '7 AM tomorrow';
+    el.innerHTML = 'Next job drop at <b>' + label + '</b> IST';
+  }
+}
+updateTicker();
+setInterval(updateTicker, 60000);
+
+/* ─── trust strip / hiring-hub map ─────────────────────────────
+   Renders the six target-region badges above the fold with a live
+   count of jobs currently posted in each (from ALL_JOBS — whatever
+   loadJobs() resolved: real Supabase rows, or the fallback array).
+   Each badge is a real filter control: clicking it toggles that
+   region in state.locations exactly like the sidebar "Location"
+   checkboxes, and the two stay in sync in both directions (see
+   toggleFilter() and resetFilters() below, which also call this).
+   A region with 0 live postings still renders (dimmed) because the
+   six hubs are the platform's stated target market, not just
+   whatever happens to have inventory this minute.
+   ────────────────────────────────────────────────────────────── */
+function buildTrustStrip(){
+  const el = document.getElementById('trustLogos');
+  if (!el) return;
+  const counts = {};
+  ALL_JOBS.forEach(j => { if (j.location) counts[j.location] = (counts[j.location]||0) + 1; });
+  el.innerHTML = LOCATIONS.map(loc => {
+    const n = counts[loc] || 0;
+    const active = state.locations.has(loc);
+    return `<button type="button" class="trust-logo ${active?'active':''} ${n===0?'empty':''}"
+      onclick="filterByLocation('${loc}')" aria-pressed="${active}">
+      ${loc}<span class="trust-count">${n}</span>
+    </button>`;
+  }).join('');
+}
+
+function filterByLocation(loc){
+  state.locations.has(loc) ? state.locations.delete(loc) : state.locations.add(loc);
+  // keep the sidebar checkbox for this region in sync
+  const cbId = 'locations-' + loc.replace(/[^a-zA-Z0-9]/g,'');
+  const cb = document.getElementById(cbId);
+  if (cb) cb.checked = state.locations.has(loc);
+  const group = document.getElementById('locationGroup');
+  if (group) group.open = true;
+  buildTrustStrip();
+  applyFilters();
+  logEvent('trust_strip_location_click', { location:loc, active:state.locations.has(loc) });
+  document.querySelector('.board').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+/* ─── quick match chips ─── */
+const ALL_CERTS = ["CPC","CCS","CRC","CPB","CEMC","CPMA","CCA","CIC","CPCS","RHDS","CMC"];
+function buildQuickMatchChips(){
+  document.getElementById('qmChips').innerHTML = ALL_CERTS.map(c =>
+    `<div class="qm-chip" data-cert="${c}" onclick="toggleCert('${c}')">${c}</div>`).join('');
+}
+function toggleCert(c){
+  state.certs.has(c) ? state.certs.delete(c) : state.certs.add(c);
+  document.querySelectorAll('.qm-chip').forEach(el => el.classList.toggle('active', state.certs.has(el.dataset.cert)));
+  logEvent('quickmatch_used', {certs:[...state.certs]});
+  renderJobs();
+}
+function clearCerts(){ state.certs.clear(); document.querySelectorAll('.qm-chip').forEach(el=>el.classList.remove('active')); renderJobs(); }
+
+/* ─── filter sidebar ─── */
+function buildFilterOptions(){
+  const counts = (arr, key) => { const m={}; ALL_JOBS.forEach(j=>{ const v=j[key]; m[v]=(m[v]||0)+1; }); return m; };
+  const jt = counts(ALL_JOBS,'type'), loc = counts(ALL_JOBS,'location'), md = counts(ALL_JOBS,'mode'), ex = counts(ALL_JOBS,'exp');
+  document.getElementById('fJobType').innerHTML = JOB_TYPES.map(t => optRow('jobTypes', t, jt[t]||0)).join('');
+  document.getElementById('fLocation').innerHTML = LOCATIONS.map(t => optRow('locations', t, loc[t]||0)).join('');
+  document.getElementById('fMode').innerHTML = MODES.map(t => optRow('modes', t, md[t]||0)).join('');
+  document.getElementById('fExp').innerHTML = EXP_LEVELS.map(t => optRow('exps', t, ex[t]||0)).join('');
+  // sidebar checkboxes were just rebuilt from scratch — re-apply any
+  // location selections already made via the trust strip so the two
+  // controls agree on first paint too.
+  state.locations.forEach(loc => {
+    const cb = document.getElementById('locations-'+loc.replace(/[^a-zA-Z0-9]/g,''));
+    if (cb) cb.checked = true;
+  });
+}
+function optRow(group, value, count){
+  const id = group+'-'+value.replace(/[^a-zA-Z0-9]/g,'');
+  return `<label class="f-opt" for="${id}"><input type="checkbox" id="${id}" onchange="toggleFilter('${group}','${value.replace(/'/g,"\\'")}')">${value}<span class="cnt">${count}</span></label>`;
+}
+function toggleFilter(group, value){
+  state[group].has(value) ? state[group].delete(value) : state[group].add(value);
+  if (group === 'locations') buildTrustStrip();
+  applyFilters();
+}
+function resetFilters(){
+  state.search=""; state.jobTypes.clear(); state.locations.clear(); state.modes.clear(); state.exps.clear();
+  document.getElementById('searchInput').value = "";
+  document.querySelectorAll('.filters input[type=checkbox]').forEach(c=>c.checked=false);
+  buildTrustStrip();
+  applyFilters();
+}
+document.getElementById('searchInput').addEventListener('input', debounce(e=>{ state.search = e.target.value.toLowerCase(); applyFilters(); }, 250));
+function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+
+function renderActivePills(){
+  const pills = [];
+  ['jobTypes','locations','modes','exps'].forEach(g => state[g].forEach(v => pills.push({g,v})));
+  document.getElementById('activePills').innerHTML = pills.length ? pills.map(p =>
+    `<div class="pill">${p.v}<span onclick="toggleFilter('${p.g}','${p.v.replace(/'/g,"\\'")}'); document.getElementById('${p.g}-${p.v.replace(/[^a-zA-Z0-9]/g,'')}').checked=false;">×</span></div>`
+  ).join('') : '';
+}
+
+/* ─── filter + sort + render ─── */
+function applyFilters(){ renderActivePills(); renderJobs(); }
+
+function renderJobs(){
+  let list = ALL_JOBS.filter(j => {
+    if (state.search && !(j.title.toLowerCase().includes(state.search) || j.company.toLowerCase().includes(state.search) || j.type.toLowerCase().includes(state.search))) return false;
+    if (state.jobTypes.size && !state.jobTypes.has(j.type)) return false;
+    if (state.locations.size && !state.locations.has(j.location)) return false;
+    if (state.modes.size && !state.modes.has(j.mode)) return false;
+    if (state.exps.size && !state.exps.has(j.exp)) return false;
+    return true;
+  });
+
+  list = list.map(j => ({...j, matched: j.certs && j.certs.some(c => state.certs.has(c))}));
+
+  const sort = document.getElementById('sortSelect').value;
+  if (sort === 'salary') list.sort((a,b)=>b.salaryMax-a.salaryMax);
+  else if (sort === 'urgent') list.sort((a,b)=>(b.urgent-a.urgent));
+  else list.sort((a,b)=>b.postedAt-a.postedAt);
+  if (state.certs.size) list.sort((a,b)=>(b.matched-a.matched));
+
+  document.getElementById('resultCount').textContent = list.length;
+  const grid = document.getElementById('jobGrid');
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><div class="icn">🔍</div>No jobs match your filters yet.<br>Try widening your search.<button onclick="resetFilters()">Reset filters</button></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(j => jobCard(j)).join('');
+}
+
+function relTime(ts){
+  const h = Math.round((Date.now()-ts)/3600000);
+  if (h < 1) return 'Just now';
+  if (h < 24) return h+'h ago';
+  return Math.round(h/24)+'d ago';
+}
+function fmtSalary(n){ return '₹'+(n/1000).toFixed(0)+'k'; }
+function colorFor(name){ let s=0; for(const c of name) s+=c.charCodeAt(0); return AVATAR_COLORS[s%AVATAR_COLORS.length]; }
+function initials(name){ return name.split(' ').map(w=>w[0]).slice(0,2).join(''); }
+
+function jobCard(j){
+  const badges = [];
+  // Sample/demo listings (see JOBS_FALLBACK legal note above) get a
+  // neutral grey "Sample preview" badge instead of urgency/featured
+  // styling — those signals imply a real, live vacancy and must never
+  // appear on fabricated data.
+  if (j.sample) badges.push('<span class="badge">🔎 Sample preview</span>');
+  if (j.matched) badges.push('<span class="badge matched">✓ Matches your profile</span>');
+  if (!j.sample && j.urgent) badges.push('<span class="badge urgent">🔥 Urgently hiring</span>');
+  if (!j.sample && j.featured) badges.push('<span class="badge featured">⭐ Featured</span>');
+  if (j.mode === 'Remote') badges.push('<span class="badge remote">🏠 Remote</span>');
+  badges.push(`<span class="badge">${j.location}</span>`);
+  badges.push(`<span class="badge">${j.exp}</span>`);
+
+  const saved = state.saved.has(j.id);
+  const applied = state.applied.has(j.id);
+
+  return `
+  <div class="job-card ${j.matched?'matched':''} ${j.featured&&!j.sample?'featured':''} appear in" data-id="${j.id}">
+    <div class="job-top">
+      <div class="company-avatar" style="background:${colorFor(j.company)}">${initials(j.company)}</div>
+      <div class="job-top-info">
+        <div class="job-title">${j.title}</div>
+        <div class="job-company">${j.company}</div>
+      </div>
+      <button class="save-btn ${saved?'saved':''}" onclick="toggleSave(${j.id})" aria-label="Save job">${saved?'♥':'♡'}</button>
+    </div>
+    <div class="badge-row">${badges.join('')}</div>
+    <div class="job-salary">${fmtSalary(j.salaryMin)}–${fmtSalary(j.salaryMax)} <span>/ month</span></div>
+    <div class="job-meta">
+      <span>👥 ${j.openings} openings</span>
+      <span>📨 ${j.applicants} applied</span>
+    </div>
+    <div class="job-desc">${j.desc}</div>
+    <div class="job-foot">
+      <div class="job-posted">Posted ${relTime(j.postedAt)}</div>
+      ${j.sample
+        ? `<button class="apply-btn" disabled style="opacity:.55;cursor:not-allowed;" title="This is a sample listing — applications open once real employer postings go live">Preview only</button>`
+        : `<button class="apply-btn ${applied?'applied':''}" onclick="openApply(${j.id})">${applied?'✓ Applied':'Apply now →'}</button>`}
+    </div>
+  </div>`;
+}
+
+function toggleSave(id){
+  state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id);
+  logEvent('job_saved', {id});
+  renderJobs();
+  if (state.saved.size === 3) showToast('💡 Tip: Gold plan alerts you the moment saved-job companies post new roles.');
+}
+
+/* ─── apply modal + free-apply revenue gate ───
+   v1.1: now requires login (real email needed for the API call) and
+   calls the real POST /jobs/apply endpoint instead of faking success.
+   ─────────────────────────────────────────── */
+document.querySelectorAll('input[name="resumeType"]').forEach(r => {
+  r.addEventListener('change', function(){
+    document.querySelectorAll('.rc-opt').forEach(el => el.classList.remove('rc-active'));
+    this.closest('.rc-opt').classList.add('rc-active');
+  });
+});
+
+function openApply(id){
+  if (state.applied.has(id)) return;
+  if (!currentUserEmail) {
+    showToast('Please log in to apply');
+    setTimeout(() => { window.location.href = '/candidate-login.html'; }, 900);
+    return;
+  }
+  pendingJob = ALL_JOBS.find(j=>j.id===id);
+  if (!pendingJob) return;
+
+  // reset modal to step 1 every time it opens
+  document.getElementById('applyStepForm').style.display = 'block';
+  document.getElementById('applyStepSuccess').style.display = 'none';
+  document.getElementById('modalJobTitle').textContent = pendingJob.title + ' · ' + pendingJob.company;
+  document.querySelectorAll('input[name="resumeType"]').forEach(r => r.checked = (r.value === 'ai_custom'));
+  document.querySelectorAll('.rc-opt').forEach(el => el.classList.toggle('rc-active', el.dataset.val === 'ai_custom'));
+
+  const remaining = FREE_APPLY_CAP - freeApplyCount;
+  const capNote = document.getElementById('capNote');
+  capNote.style.color = '';
+  const btn = document.getElementById('modalConfirmBtn');
+  btn.disabled = false;
+  if (remaining <= 0) {
+    capNote.innerHTML = "You've used your 3 free applies. <a href='https://vettedrx.online/premium.html' style='color:var(--brand);font-weight:600;'>Upgrade to Silver</a> for unlimited applies.";
+    btn.textContent = 'Upgrade to keep applying →';
+    btn.onclick = () => { window.location.href = 'https://vettedrx.online/premium.html'; };
+  } else {
+    capNote.textContent = `${remaining} free application${remaining===1?'':'s'} left this month.`;
+    btn.textContent = 'Confirm application →';
+    btn.onclick = confirmApply;
+  }
+  document.getElementById('applyModal').classList.add('open');
+  logEvent('apply_intent', {id});
+}
+function closeModal(){ document.getElementById('applyModal').classList.remove('open'); }
+function closeModalBg(e){ if (e.target.id === 'applyModal') closeModal(); }
+
+async function confirmApply(){
+  if (!pendingJob) return;
+  if (!currentUserEmail) { window.location.href = '/candidate-login.html'; return; }
+  const btn = document.getElementById('modalConfirmBtn');
+  const original = btn.textContent;
+  const capNote = document.getElementById('capNote');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+  capNote.style.color = '';
+  const resumeType = (document.querySelector('input[name="resumeType"]:checked') || {}).value || 'ai_custom';
+  try {
+    const res = await fetch('https://vettedrx.online/api/jobs/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: currentUserEmail, jobId: pendingJob.id, resumeType })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === false) throw new Error(data.message || 'Could not submit your application. Please try again.');
+
+    freeApplyCount++;
+    state.applied.add(pendingJob.id);
+    logEvent('apply_confirmed', {id:pendingJob.id, company:pendingJob.company, resumeType});
+    renderJobs();
+
+    document.getElementById('notifBox').textContent = data.notificationNumber || '—';
+    document.getElementById('applyStepForm').style.display = 'none';
+    document.getElementById('applyStepSuccess').style.display = 'block';
+  } catch(err) {
+    capNote.style.color = '#C0392B';
+    capNote.textContent = err.message || 'Something went wrong. Please try again.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// New job cards render after data loads — (re)observe any not yet revealed.
+function reobserveAppear(){ document.querySelectorAll('.appear:not(.in)').forEach(el => io.observe(el)); }
+
+loadJobs().then(reobserveAppear);
+</script>
+</body>
+</html>

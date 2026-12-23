@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VettedRx — AI-Powered Medical Coding Jobs</title>
+<meta name="description" content="India's first AI-driven medical coding recruitment platform. Daily 8PM live interviews with real HR questions. Get hired faster.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --teal:#0F6E56;--teal-light:#E1F5EE;--teal-mid:#5DCAA5;
+  --purple:#534AB7;--purple-light:#EEEDFE;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --coral:#993C1D;--coral-light:#FAECE7;
+  --text:#1a1a1a;--text2:#555;--text3:#888;
+  --bg:#fff;--bg2:#F8F9FA;--border:#E5E7EB;
+  --radius:12px;--radius-lg:18px;
+}
+html{scroll-behavior:smooth;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--text);background:var(--bg);line-height:1.6;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:.875rem 1.5rem;}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-size:20px;font-weight:700;color:var(--teal);letter-spacing:-.5px;}
+.logo span{color:var(--text3);font-weight:400;}
+.nav-links{display:flex;align-items:center;gap:1.5rem;}
+.nav-links a{font-size:14px;color:var(--text2);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--teal);}
+.nav-cta{background:var(--teal);color:#fff;padding:.5rem 1.25rem;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;transition:opacity .2s;}
+.nav-cta:hover{opacity:.9;color:#fff;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:7rem 1.5rem 4rem;background:linear-gradient(160deg,var(--teal-light) 0%,#fff 55%);}
+.hero-inner{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--teal);color:#fff;font-size:12px;font-weight:500;padding:.35rem .875rem;border-radius:20px;margin-bottom:1.25rem;}
+.hero-badge::before{content:'';width:7px;height:7px;background:#5DCAA5;border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+h1{font-size:clamp(32px,4vw,52px);font-weight:800;line-height:1.1;letter-spacing:-1.5px;margin-bottom:1.25rem;color:var(--text);}
+h1 em{font-style:normal;color:var(--teal);}
+.hero-sub{font-size:18px;color:var(--text2);line-height:1.7;margin-bottom:2rem;max-width:480px;}
+.hero-actions{display:flex;gap:.875rem;flex-wrap:wrap;}
+.btn-primary{background:var(--teal);color:#fff;padding:.875rem 1.75rem;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;transition:all .2s;border:none;cursor:pointer;}
+.btn-primary:hover{background:#0a5a44;transform:translateY(-1px);}
+.btn-secondary{background:transparent;color:var(--teal);padding:.875rem 1.75rem;border-radius:10px;font-size:15px;font-weight:600;text-decoration:none;border:2px solid var(--teal);transition:all .2s;cursor:pointer;}
+.btn-secondary:hover{background:var(--teal-light);}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.875rem;margin-top:2rem;}
+.hstat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1rem;text-align:center;}
+.hstat-num{font-size:22px;font-weight:700;color:var(--teal);}
+.hstat-lbl{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* PHONE MOCKUP */
+.phone-wrap{position:relative;display:flex;justify-content:center;}
+.phone{width:280px;background:#111;border-radius:36px;padding:12px;box-shadow:0 40px 80px rgba(0,0,0,.15);}
+.phone-screen{background:#fff;border-radius:26px;overflow:hidden;min-height:560px;}
+.phone-notch{background:#111;height:28px;display:flex;align-items:center;justify-content:center;}
+.phone-notch span{width:80px;height:6px;background:#222;border-radius:3px;}
+.app-header{background:var(--teal);padding:.875rem 1rem;color:#fff;}
+.app-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem;}
+.app-header-name{font-size:16px;font-weight:700;}
+.app-live-badge{background:rgba(255,255,255,.2);font-size:10px;padding:2px 8px;border-radius:10px;display:flex;align-items:center;gap:4px;}
+.app-live-dot{width:5px;height:5px;background:#5DCAA5;border-radius:50%;animation:pulse 1.5s infinite;}
+.app-header-sub{font-size:11px;opacity:.8;}
+.app-session-card{background:var(--teal-light);margin:.75rem;border-radius:12px;padding:.875rem;}
+.app-session-title{font-size:12px;font-weight:600;color:var(--teal);margin-bottom:.3rem;}
+.app-session-company{font-size:14px;font-weight:700;color:var(--text);}
+.app-session-time{font-size:11px;color:var(--text3);margin-top:.2rem;}
+.app-join-btn{width:100%;background:var(--teal);color:#fff;border:none;padding:.625rem;border-radius:8px;font-size:13px;font-weight:600;margin-top:.625rem;cursor:pointer;}
+.app-section{padding:.75rem;}
+.app-section-title{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:.5rem;}
+.app-job-item{display:flex;align-items:center;gap:.625rem;padding:.5rem 0;border-bottom:1px solid var(--border);}
+.app-job-item:last-child{border-bottom:none;}
+.app-job-logo{width:32px;height:32px;border-radius:8px;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--teal);flex-shrink:0;}
+.app-job-name{font-size:12px;font-weight:600;color:var(--text);}
+.app-job-loc{font-size:10px;color:var(--text3);}
+.app-job-tag{font-size:9px;background:var(--teal-light);color:var(--teal);padding:1px 6px;border-radius:4px;font-weight:500;}
+
+/* SECTIONS */
+section{padding:5rem 1.5rem;}
+.section-inner{max-width:1080px;margin:0 auto;}
+.section-label{font-size:12px;font-weight:600;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:.75rem;}
+h2{font-size:clamp(26px,3.5vw,40px);font-weight:800;letter-spacing:-1px;line-height:1.15;margin-bottom:1rem;}
+.section-sub{font-size:17px;color:var(--text2);max-width:560px;line-height:1.7;}
+
+/* HOW IT WORKS */
+.steps-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:3rem;position:relative;}
+.steps-grid::before{content:'';position:absolute;top:28px;left:10%;right:10%;height:2px;background:var(--border);z-index:0;}
+.step{text-align:center;position:relative;z-index:1;}
+.step-num{width:56px;height:56px;border-radius:50%;background:#fff;border:2px solid var(--teal);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:22px;}
+.step-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:.35rem;}
+.step-desc{font-size:11px;color:var(--text3);line-height:1.5;}
+.step-price{display:inline-block;font-size:11px;font-weight:600;color:var(--teal);background:var(--teal-light);padding:2px 8px;border-radius:6px;margin-top:.35rem;}
+
+/* 8PM FEATURE */
+.eight-section{background:var(--text);color:#fff;border-radius:24px;padding:3.5rem;margin:2rem 0;}
+.eight-header{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem;}
+.eight-live{background:var(--teal);color:#fff;font-size:12px;font-weight:600;padding:.35rem .875rem;border-radius:20px;display:flex;align-items:center;gap:6px;}
+.eight-title{font-size:clamp(24px,3vw,36px);font-weight:800;letter-spacing:-1px;}
+.eight-sub{font-size:16px;opacity:.7;margin-bottom:2.5rem;max-width:540px;line-height:1.7;}
+.eight-timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;}
+.et-step{background:rgba(255,255,255,.07);border-radius:12px;padding:1.25rem;}
+.et-time{font-size:12px;font-weight:600;color:var(--teal-mid);margin-bottom:.5rem;}
+.et-label{font-size:13px;font-weight:600;color:#fff;margin-bottom:.3rem;}
+.et-desc{font-size:11px;opacity:.6;line-height:1.5;}
+.eight-guards{display:flex;gap:1.5rem;margin-top:2rem;flex-wrap:wrap;}
+.guard{display:flex;align-items:center;gap:.5rem;font-size:13px;opacity:.75;}
+.guard-icon{width:20px;height:20px;background:rgba(93,202,165,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+
+/* MEMBERSHIP */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem;}
+.tier{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:1.75rem;transition:all .2s;}
+.tier:hover{border-color:var(--teal);transform:translateY(-2px);}
+.tier.featured{border-color:var(--teal);border-width:2px;position:relative;}
+.tier-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;font-size:11px;font-weight:600;padding:.25rem .875rem;border-radius:12px;white-space:nowrap;}
+.tier-name{font-size:13px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem;}
+.tier-price{font-size:34px;font-weight:800;color:var(--text);line-height:1;}
+.tier-cycle{font-size:13px;color:var(--text3);margin-bottom:1.25rem;}
+.tier-feat{list-style:none;margin-bottom:1.5rem;}
+.tier-feat li{font-size:13px;color:var(--text2);padding:.375rem 0;border-bottom:1px solid var(--bg2);display:flex;align-items:flex-start;gap:.5rem;}
+.tier-feat li::before{content:'✓';color:var(--teal);font-weight:700;flex-shrink:0;}
+.tier-feat li.no{color:var(--text3);}
+.tier-feat li.no::before{content:'–';color:var(--text3);}
+.tier-btn{width:100%;padding:.75rem;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.tier-btn-teal{background:var(--teal);color:#fff;}
+.tier-btn-teal:hover{background:#0a5a44;}
+.tier-btn-outline{background:transparent;color:var(--teal);border:2px solid var(--teal);}
+.tier-btn-outline:hover{background:var(--teal-light);}
+
+/* REVENUE (for founders) */
+.rev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2.5rem;}
+.rev-card{border-radius:12px;padding:1.25rem;border:1px solid;}
+.rev-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.4rem;}
+.rev-price{font-size:22px;font-weight:800;margin-bottom:.3rem;}
+.rev-desc{font-size:12px;line-height:1.5;opacity:.8;}
+
+/* REGISTER SECTION */
+.register-section{background:var(--teal);border-radius:24px;padding:3.5rem;text-align:center;}
+.register-section h2{color:#fff;margin-bottom:.75rem;}
+.register-section p{color:rgba(255,255,255,.75);font-size:17px;margin-bottom:2rem;}
+.register-form{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;max-width:500px;margin:0 auto;}
+.register-form input{flex:1;min-width:220px;padding:.875rem 1.25rem;border-radius:10px;border:none;font-size:15px;outline:none;}
+.register-form input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.3);}
+.register-form button{background:#fff;color:var(--teal);padding:.875rem 1.75rem;border-radius:10px;border:none;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.register-form button:hover{background:var(--teal-light);}
+.register-note{font-size:12px;color:rgba(255,255,255,.6);margin-top:.875rem;}
+
+/* FOOTER */
+footer{background:var(--text);color:#fff;padding:3rem 1.5rem;}
+.footer-inner{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;}
+.footer-brand{font-size:22px;font-weight:800;color:#fff;margin-bottom:.625rem;}
+.footer-tagline{font-size:13px;opacity:.5;line-height:1.6;}
+.footer-col h4{font-size:12px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.875rem;opacity:.5;}
+.footer-col a{display:block;font-size:13px;color:rgba(255,255,255,.65);text-decoration:none;margin-bottom:.5rem;transition:color .2s;}
+.footer-col a:hover{color:#fff;}
+.footer-bottom{max-width:1080px;margin:.5rem auto 0;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:rgba(255,255,255,.4);}
+
+/* ═══════════════════════════════════════════════════════════════
+   LATEST JOB OPENINGS — homepage live feed (see feature comment
+   above the <section id="latest-jobs"> markup for the full note)
+   ═══════════════════════════════════════════════════════════════ */
+.jobs-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.jobs-head h2{font-size:2rem;font-weight:800;letter-spacing:-1px;margin-bottom:.4rem;}
+.jobs-head .section-sub{margin-bottom:0;}
+.jobs-live-tag{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:.5rem 1rem;font-size:12.5px;color:var(--text2);white-space:nowrap;}
+.jobs-live-tag b{color:var(--text);}
+
+.job-cat-pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.cat-pill{background:#fff;border:1.5px solid var(--border);color:var(--text2);font-size:13px;font-weight:600;padding:.45rem 1rem;border-radius:20px;cursor:pointer;transition:all .15s;}
+.cat-pill:hover{border-color:var(--teal);color:var(--teal);}
+.cat-pill.active{background:var(--teal);border-color:var(--teal);color:#fff;}
+
+.home-jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-bottom:1.75rem;}
+.hjob-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;display:flex;flex-direction:column;cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s;}
+.hjob-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,0,0,.08);border-color:transparent;}
+.hjob-top{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:.75rem;}
+.hjob-avatar{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;}
+.hjob-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.3;}
+.hjob-company{font-size:12.5px;color:var(--text3);margin-top:1px;}
+.hjob-save{background:none;border:none;font-size:18px;color:#D8DCE1;cursor:pointer;line-height:1;flex-shrink:0;transition:color .15s,transform .15s;}
+.hjob-save.saved{color:var(--coral);transform:scale(1.12);}
+.hjob-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.75rem;}
+.hjob-badge{font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--bg2);color:var(--text2);border:1px solid var(--border);}
+.hjob-badge.new{background:var(--teal-light);color:var(--teal);}
+.hjob-badge.sample{background:var(--bg2);color:var(--text3);}
+.hjob-badge.cert{background:var(--purple-light);color:var(--purple);}
+.hjob-badge.featured{background:var(--amber-light);color:var(--amber);}
+.hjob-salary{font-size:16px;font-weight:800;color:var(--text);margin-bottom:.6rem;}
+.hjob-salary span{font-size:11px;font-weight:400;color:var(--text3);}
+.hjob-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--bg2);padding-top:.75rem;margin-top:auto;font-size:11.5px;color:var(--text3);}
+.hjob-view{background:var(--text);color:#fff;border:none;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;}
+
+.job-skeleton{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;height:190px;position:relative;overflow:hidden;}
+.job-skeleton::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.04),transparent);animation:shimmer 1.4s infinite;}
+@keyframes shimmer{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+
+.jobs-cta-row{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:.75rem;}
+.jobs-subnote{text-align:center;font-size:12px;color:var(--text3);}
+
+.job-modal-overlay{display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:20px;}
+.job-modal-overlay.open{display:flex;}
+.job-modal{background:#fff;border-radius:20px;padding:2rem;max-width:480px;width:100%;max-height:88vh;overflow-y:auto;position:relative;}
+.job-modal-close{position:absolute;top:1rem;right:1.25rem;background:none;border:none;font-size:20px;color:var(--text3);cursor:pointer;}
+
+@media(max-width:700px){
+  .jobs-head{align-items:flex-start;}
+  .home-jobs-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:10px;margin-left:-1.5rem;margin-right:-1.5rem;padding-left:1.5rem;padding-right:1.5rem;-webkit-overflow-scrolling:touch;}
+  .hjob-card,.job-skeleton{scroll-snap-align:start;min-width:78vw;flex-shrink:0;}
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .hero-inner{grid-template-columns:1fr;gap:2rem;}
+  .phone-wrap{display:none;}
+  .steps-grid{grid-template-columns:1fr 1fr;gap:1.5rem;}
+  .steps-grid::before{display:none;}
+  .eight-timeline{grid-template-columns:1fr 1fr;}
+  .tiers{grid-template-columns:1fr;}
+  .rev-grid{grid-template-columns:1fr 1fr;}
+  .footer-inner{grid-template-columns:1fr 1fr;gap:2rem;}
+  .nav-links{display:none;}
+}
+@media(max-width:480px){
+  .hero-stats{grid-template-columns:1fr 1fr;}
+  .rev-grid{grid-template-columns:1fr;}
+  .eight-section{padding:2rem 1.25rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Vetted<span>Rx</span></div>
+    <div class="nav-links">
+      <a href="/jobs.html">Jobs</a><a href="#how-it-works">How it works</a>
+      <a href="#eight-pm">8PM Sessions</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#for-companies">For companies</a>
+      <div class="login-dropdown"><button class="login-btn" onclick="toggleLoginMenu()">Login ▾</button><div class="login-menu" id="loginMenu"><a href="/company/login.html" class="login-menu-item">🏢 Company Login</a><a href="/candidate-login.html" class="login-menu-item">👤 Candidate Login</a></div></div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">
+        <span class="app-live-dot" style="width:7px;height:7px;"></span>
+        Live daily — 8PM sessions
+      </div>
+      <h1>Get hired in<br><em>medical coding</em><br>the smart way.</h1>
+      <p class="hero-sub">India's first AI-powered recruitment platform for medical coders. Real HR questions. Live AI interviews. Transparent results. Daily at 8PM.</p>
+      <div class="hero-actions">
+        <a href="/register.html" class="btn-primary">Join for ₹500/year →</a>
+        <a href="#eight-pm" class="btn-secondary">See 8PM sessions</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-num">1,500+</div><div class="hstat-lbl">Partner companies</div></div>
+        <div class="hstat"><div class="hstat-num">8PM</div><div class="hstat-lbl">Daily live interviews</div></div>
+        <div class="hstat"><div class="hstat-num">₹500</div><div class="hstat-lbl">Annual membership</div></div>
+      </div>
+    </div>
+
+    <!-- PHONE MOCKUP -->
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-notch"><span></span></div>
+          <div class="app-header">
+            <div class="app-header-top">
+              <div class="app-header-name">VettedRx</div>
+              <div class="app-live-badge"><span class="app-live-dot"></span>Live</div>
+            </div>
+            <div class="app-header-sub">Tonight's session — 8:00 PM</div>
+          </div>
+          <div class="app-session-card">
+            <div class="app-session-title">TONIGHT'S HIRING SESSION</div>
+            <div class="app-session-company">CorroHealth India</div>
+            <div class="app-session-time">Medical Coding — ICD-10 focus · 50 seats</div>
+            <button class="app-join-btn">Join Session — 8PM</button>
+          </div>
+          <div class="app-section">
+            <div class="app-section-title">Latest openings</div>
+            <div class="app-job-item">
+              <div class="app-job-logo">O</div>
+              <div style="flex:1;">
+                <div class="app-job-name">Medical Coder — Optum</div>
+                <div class="app-job-loc">Hyderabad · Fresher</div>
+              </div>
+              <div class="app-job-tag">NEW</div>
+            </div>
+            <div class="app-job-item">
+              <div class="app-job-logo" style="background:#EEEDFE;color:#534AB7;">G</div>
+              <div style="flex:1;">
+                <div class="app-job-name">HCC Coder — GeBBS</div>
+                <div class="app-job-loc">Chennai · 1yr exp</div>
+              </div>
+              <div class="app-job-tag">HOT</div>
+            </div>
+            <div class="app-job-item">
+              <div class="app-job-logo" style="background:#FAEEDA;color:#BA7517;">O</div>
+              <div style="flex:1;">
+                <div class="app-job-name">CPT Coder — Omega</div>
+                <div class="app-job-loc">Bangalore · Fresher</div>
+              </div>
+              <div class="app-job-tag" style="background:#FAEEDA;color:#BA7517;">OPEN</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!--
+  ═══════════════════════════════════════════════════════════════
+  FEATURE: Homepage "Latest Job Openings" — Live Feed + Quick View
+  ADDED: July 14, 2026
+
+  PROBLEM THIS FIXES
+  This section previously rendered an empty <div id="homeJobsGrid">
+  with zero JS to populate it — visitors landed on a heading, a
+  sentence, and a "View All Jobs" button with nothing in between.
+  For an audience that comes here specifically looking for a job (not
+  to read copy), an empty results area right under the hero is a
+  trust-killing first impression.
+
+  WHAT WAS BUILT
+  - Live data layer: reads up to 18 status='live' rows from the same
+    Supabase `jobs` table jobs.html already uses (same project URL and
+    publishable key), newest first. Falls back to a small, clearly
+    "(sample)"-marked set with Apply disabled if Supabase is
+    unreachable or empty — same legal-safe pattern already established
+    in jobs.html. This section can never render blank again.
+  - Field access goes through a defensive pick() helper that tries
+    several possible column-name spellings (salaryMin/salary_min,
+    postedAt/posted_at/created_at, company/company_name, etc.) so the
+    homepage doesn't break if the live `jobs` table's real column
+    names differ slightly from what this code assumes.
+  - Skeleton shimmer cards render instantly while the fetch is in
+    flight — no blank flash.
+  - Category quick-filter pills, built dynamically from whichever job
+    types are actually in the loaded batch — never hardcoded, never
+    shows a category with zero live jobs.
+  - Tap-to-save (heart icon) via localStorage — persists across
+    visits without requiring login.
+  - Quick View modal: tapping a card opens full job detail in-page
+    with two CTAs — "Apply on Job Board" (→ jobs.html) and "Join to
+    apply in one tap" (opens the SAME payModal already wired on this
+    page for ₹500/year membership) — feeds the existing conversion
+    funnel instead of building a parallel one.
+  - Mobile: the grid becomes a horizontal swipe/scroll-snap carousel.
+
+  REVENUE RATIONALE
+  1. Top-of-funnel trust: an empty results section is a top reason a
+     first-time visitor bounces before ever reaching the ₹500
+     registration CTA further down — fixing this protects that funnel.
+  2. Direct membership upsell: the Quick View modal's "Join to apply"
+     button reuses the existing Razorpay ₹500/year flow (openPayModal)
+     as a second, high-intent entry point — right after someone has
+     just read a real job's full details.
+  3. Future featured-listing slot: the card renderer already reads an
+     (unused today) `featured` flag, so a paid "⭐ Featured" placement
+     product can be sold to an employer later with zero rebuild.
+  4. Saved-jobs via the heart icon is a natural WhatsApp remarketing /
+     Gold-plan retention hook later.
+
+  GO-TO-MARKET / ROLLOUT
+  1. Ships safely today even with zero live rows in `jobs` — sample
+     cards are clearly marked and cannot be applied to.
+  2. Once the Naukri → Apify → Supabase pipeline posts real rows with
+     status='live', this section switches to real data automatically —
+     no code change required.
+  3. When the first paying employer signs on for featured placement,
+     set featured:true on their row(s) in Supabase — the UI already
+     renders it.
+  ═══════════════════════════════════════════════════════════════
+-->
+<section id="latest-jobs" style="background:var(--bg2);padding:4rem 1.5rem;">
+  <div class="section-inner">
+    <div class="jobs-head">
+      <div>
+        <div class="section-label">Live Vacancies</div>
+        <h2>Latest Job Openings</h2>
+        <p class="section-sub">Verified RCM openings from across India. Updated daily.</p>
+      </div>
+      <div class="jobs-live-tag" id="jobsLiveTag">
+        <span class="app-live-dot" style="width:7px;height:7px;"></span>
+        <span id="jobsLiveTagText">Loading live openings…</span>
+      </div>
+    </div>
+
+    <div class="job-cat-pills" id="jobCatPills"></div>
+
+    <div class="home-jobs-grid" id="homeJobsGrid"></div>
+
+    <div class="jobs-cta-row">
+      <a href="/jobs.html" class="btn-primary">View All Jobs →</a>
+      <button class="btn-secondary" type="button" onclick="openPayModal()">🔓 Join to apply in one tap — ₹500/yr</button>
+    </div>
+    <div class="jobs-subnote">🎓 Multi-certification matching &nbsp;·&nbsp; 📄 AI resume auto-built for every application &nbsp;·&nbsp; 💬 Delivered on WhatsApp</div>
+  </div>
+</section>
+
+<!-- JOB QUICK VIEW MODAL -->
+<div class="job-modal-overlay" id="jobPreviewOverlay" onclick="if(event.target===this)closeJobPreview()">
+  <div class="job-modal">
+    <button class="job-modal-close" onclick="closeJobPreview()">✕</button>
+    <div id="jobModalBody"></div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works" style="background:var(--bg2);">
+  <div class="section-inner">
+    <div class="section-label">Your journey</div>
+    <h2>From fresher to hired —<br>step by step</h2>
+    <p class="section-sub">Every step designed to increase your chances — not just collect your money.</p>
+
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">👁️</div>
+        <div class="step-title">Explore</div>
+        <div class="step-desc">Browse free job openings from 1,500+ medical coding companies across India</div>
+        <div class="step-price">FREE forever</div>
+      </div>
+      <div class="step">
+        <div class="step-num">🎫</div>
+        <div class="step-title">Join</div>
+        <div class="step-desc">₹500/year membership. Apply to jobs. Your profile visible to company HRs.</div>
+        <div class="step-price">₹500 / year</div>
+      </div>
+      <div class="step">
+        <div class="step-num">📄</div>
+        <div class="step-title">Resume</div>
+        <div class="step-desc">AI builds your ATS-optimised medical coding resume with the right keywords</div>
+        <div class="step-price">₹500 / build</div>
+      </div>
+      <div class="step">
+        <div class="step-num">🎯</div>
+        <div class="step-title">AI Mock</div>
+        <div class="step-desc">Practice with AI using real company interview questions. Get scorecard + badge.</div>
+        <div class="step-price">₹2,000</div>
+      </div>
+      <div class="step">
+        <div class="step-num">🏆</div>
+        <div class="step-title">Get Hired</div>
+        <div class="step-desc">Join the 8PM live session. Top performers reach Round 2 directly.</div>
+        <div class="step-price">Daily 8PM</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8PM FEATURE -->
+<section id="eight-pm" style="background:#fff;">
+  <div class="section-inner">
+    <div class="section-label">Core feature</div>
+    <h2>The 8PM Hiring Session</h2>
+
+    <div class="eight-section">
+      <div class="eight-header">
+        <div class="eight-live"><span class="app-live-dot"></span>Live daily</div>
+      </div>
+      <div class="eight-title">Real HR questions.<br>AI interviewer. Every night.</div>
+      <p class="eight-sub">Every session is powered by questions from a real company HR. Our AI interviews you live on video — same feel as the real thing. Top scorers reach Round 2 directly. No waiting. No guessing.</p>
+
+      <div class="eight-timeline">
+        <div class="et-step">
+          <div class="et-time">24 hours before</div>
+          <div class="et-label">HR uploads questions</div>
+          <div class="et-desc">Questions locked securely. No leaks possible.</div>
+        </div>
+        <div class="et-step">
+          <div class="et-time">7:55 PM</div>
+          <div class="et-label">You join</div>
+          <div class="et-desc">Face verification. Video on. Session ready.</div>
+        </div>
+        <div class="et-step">
+          <div class="et-time">8:00 – 8:30 PM</div>
+          <div class="et-label">AI interviews you</div>
+          <div class="et-desc">Real-time questions. No two candidates get same wording.</div>
+        </div>
+        <div class="et-step">
+          <div class="et-time">8:35 PM</div>
+          <div class="et-label">Results + feedback</div>
+          <div class="et-desc">HR sees top profiles. You get detailed gap analysis instantly.</div>
+        </div>
+      </div>
+
+      <div class="eight-guards">
+        <div class="guard"><div class="guard-icon">🔒</div>Screenshot locked</div>
+        <div class="guard"><div class="guard-icon">📹</div>Face-on-camera required</div>
+        <div class="guard"><div class="guard-icon">🔄</div>AI rephrases each question uniquely</div>
+        <div class="guard"><div class="guard-icon">📊</div>Transparent scoring for all</div>
+        <div class="guard"><div class="guard-icon">💬</div>Rejection feedback included</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING / MEMBERSHIP -->
+<section id="pricing" style="background:var(--bg2);">
+  <div class="section-inner">
+    <div class="section-label">Membership</div>
+    <h2>Choose your plan</h2>
+    <p class="section-sub">Free to browse. ₹500 to start. Everything unlocks from there.</p>
+
+    <div class="tiers">
+      <div class="tier">
+        <div class="tier-name">Explorer</div>
+        <div class="tier-price">FREE</div>
+        <div class="tier-cycle">forever</div>
+        <ul class="tier-feat">
+          <li>View all job openings</li>
+          <li>Company profiles &amp; info</li>
+          <li class="no">Cannot apply to jobs</li>
+          <li class="no">Not visible to HRs</li>
+          <li class="no">No 8PM session access</li>
+        </ul>
+        <button class="tier-btn tier-btn-outline">Browse jobs free</button>
+      </div>
+
+      <div class="tier featured">
+        <div class="tier-badge">Most popular</div>
+        <div class="tier-name">Member</div>
+        <div class="tier-price">₹500</div>
+        <div class="tier-cycle">per year</div>
+        <ul class="tier-feat">
+          <li>Apply to all openings</li>
+          <li>Profile visible to company HRs</li>
+          <li>Register for 8PM sessions</li>
+          <li>Activity score &amp; profile badge</li>
+          <li>WhatsApp session alerts</li>
+        </ul>
+        <button class="tier-btn tier-btn-teal" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Join for ₹500/year →</button>
+      </div>
+
+      <div class="tier">
+        <div class="tier-name">Pro</div>
+        <div class="tier-price">₹2,500</div>
+        <div class="tier-cycle">per year</div>
+        <ul class="tier-feat">
+          <li>Everything in Member</li>
+          <li>1 AI mock interview included</li>
+          <li>Resume builder (1 build)</li>
+          <li>Priority HR visibility</li>
+          <li>Detailed session analytics</li>
+        </ul>
+        <button class="tier-btn tier-btn-teal" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">Get Pro →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOR COMPANIES -->
+<section id="for-companies" style="background:#fff;">
+  <div class="section-inner">
+    <div class="section-label">For companies</div>
+    <h2>Hire faster.<br>Pay only for results.</h2>
+    <p class="section-sub">Stop screening 100 resumes to find 3 good candidates. Our AI does it for you — live, on video, every night.</p>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2.5rem;">
+      <div style="background:var(--teal-light);border-radius:var(--radius-lg);padding:1.5rem;">
+        <div style="font-size:28px;margin-bottom:.75rem;">⚡</div>
+        <div style="font-size:15px;font-weight:700;color:var(--teal);margin-bottom:.4rem;">90% faster screening</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;">AI pre-screens every candidate with your exact questions. You only see top scorers — ready for Round 2.</div>
+      </div>
+      <div style="background:#EEEDFE;border-radius:var(--radius-lg);padding:1.5rem;">
+        <div style="font-size:28px;margin-bottom:.75rem;">🎯</div>
+        <div style="font-size:15px;font-weight:700;color:var(--purple);margin-bottom:.4rem;">Your questions, your session</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;">Upload your interview questions. We run a branded live session. Candidates see "Powered by [Your Company]."</div>
+      </div>
+      <div style="background:var(--amber-light);border-radius:var(--radius-lg);padding:1.5rem;">
+        <div style="font-size:28px;margin-bottom:.75rem;">💰</div>
+        <div style="font-size:15px;font-weight:700;color:var(--amber);margin-bottom:.4rem;">Success-based pricing</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;">First 10 hires are free. After proof of quality, we charge 10–14% — still less than wasted interviewing time.</div>
+      </div>
+    </div>
+
+    <div style="background:var(--bg2);border-radius:var(--radius-lg);padding:1.75rem;margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--text);">Ready to run your first session?</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:.25rem;">Free company account · No commitment · Results in 24 hours</div>
+      </div>
+      <a href="mailto:hire@vettedrx.in" class="btn-primary" style="text-decoration:none;">Request company access →</a>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section id="register" style="background:var(--bg2);">
+  <div class="section-inner">
+    <div class="register-section">
+      <h2>Start your career in medical coding today.</h2>
+      <p>Join thousands of candidates already using VettedRx. ₹500/year. Cancel anytime.</p>
+      <div class="register-form">
+        <input type="tel" placeholder="Enter your WhatsApp number" id="phone-input">
+        <button onclick="handleRegister()">Get started →</button>
+      </div>
+      <div class="register-note">By joining, you agree to receive session alerts on WhatsApp. ₹500/year membership fee collected via Razorpay.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">VettedRx</div>
+      <div class="footer-tagline">India's first AI-powered medical coding recruitment platform. Daily 8PM hiring sessions. Transparent, fast, fair.</div>
+    </div>
+    <div class="footer-col">
+      <h4>For candidates</h4>
+      <a href="/jobs.html">Jobs</a><a href="#how-it-works">How it works</a>
+      <a href="#pricing">Membership plans</a>
+      <a href="#">AI mock interview</a>
+      <a href="#">Resume builder</a>
+      <a href="#">Free job board</a>
+    </div>
+    <div class="footer-col">
+      <h4>For companies</h4>
+      <a href="#for-companies">Run a session</a>
+      <a href="#">HR dashboard</a>
+      <a href="#">Session sponsorship</a>
+      <a href="mailto:hire@vettedrx.in">Contact us</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About VettedRx</a>
+      <a href="#">Privacy policy</a>
+      <a href="#">Terms of service</a>
+      <a href="mailto:hello@vettedrx.in">hello@vettedrx.in</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2025 VettedRx. All rights reserved. Hyderabad, India.</div>
+    <div>Built with AI. Powered by purpose.</div>
+  </div>
+</footer>
+
+<script>
+function handleRegister(){window.location.href="/register.html";
+  var phone = document.getElementById('phone-input').value.trim();
+  if(!phone || phone.length < 10){
+    alert('దయచేసి valid WhatsApp number enter చేయండి');
+    return;
+  }
+  var msg = 'నమస్కారం! VettedRx లో join అవ్వాలనుకుంటున్నాను. నా నంబర్: ' + phone;
+  var wa = 'https://wa.me/917702052181?text=' + encodeURIComponent(msg);
+  window.open(wa, '_blank');
+}
+
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click', function(e){
+    var target = document.querySelector(this.getAttribute('href'));
+    if(target){
+      e.preventDefault();
+      target.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  });
+});
+
+window.addEventListener('scroll', function(){
+  var nav = document.querySelector('nav');
+  if(window.scrollY > 50){
+    nav.style.boxShadow = '0 2px 20px rgba(0,0,0,.08)';
+  } else {
+    nav.style.boxShadow = 'none';
+  }
+});
+
+// ============================================
+// RAZORPAY PAYMENT INTEGRATION
+// LIVE key — matches the key already active on the Razorpay dashboard
+// ============================================
+var RAZORPAY_KEY_ID = "rzp_live_T8zHvMKQCwz0Do";
+
+function openPayment(amount, description, planName) {
+  if(RAZORPAY_KEY_ID === "YOUR_RAZORPAY_KEY_ID") {
+    alert("దయచేసి HTML file లో RAZORPAY_KEY_ID మీ actual key తో replace చేయండి.");
+    return;
+  }
+  var options = {
+    key: RAZORPAY_KEY_ID,
+    amount: amount * 100,
+    currency: "INR",
+    name: "VettedRx",
+    description: description,
+    image: "",
+    handler: function(response) {
+      showSuccess(planName, response.razorpay_payment_id);
+    },
+    prefill: {
+      contact: document.getElementById('phone-input') ? document.getElementById('phone-input').value : ""
+    },
+    theme: { color: "#0F6E56" },
+    modal: {
+      ondismiss: function() {
+        console.log("Payment cancelled");
+      }
+    }
+  };
+  var rzp = new Razorpay(options);
+  rzp.open();
+}
+
+function showSuccess(planName, paymentId) {
+  var overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;';
+  overlay.innerHTML = '<div style="background:#fff;border-radius:20px;padding:2.5rem;max-width:420px;width:90%;text-align:center;">' +
+    '<div style="font-size:56px;margin-bottom:1rem;">🎉</div>' +
+    '<div style="font-size:22px;font-weight:800;color:#0F6E56;margin-bottom:.5rem;">Payment Successful!</div>' +
+    '<div style="font-size:15px;color:#555;margin-bottom:.5rem;">' + planName + ' activated</div>' +
+    '<div style="font-size:12px;color:#888;margin-bottom:1.5rem;">Payment ID: ' + paymentId + '</div>' +
+    '<div style="font-size:14px;color:#333;background:#E1F5EE;padding:1rem;border-radius:10px;margin-bottom:1.5rem;">' +
+    'మీకు WhatsApp మీద confirmation వస్తుంది.<br>8PM session details share చేస్తాం.' +
+    '</div>' +
+    '<button onclick="this.closest(\'div\').parentElement.remove()" style="background:#0F6E56;color:#fff;border:none;padding:.75rem 2rem;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;">OK, Got it!</button>' +
+    '</div>';
+  document.body.appendChild(overlay);
+
+  // WhatsApp notification
+  var phone = document.getElementById('phone-input') ? document.getElementById('phone-input').value : '';
+  if(phone) {
+    var msg = 'VettedRx Payment Confirmed! Plan: ' + planName + ' | Payment ID: ' + paymentId;
+    setTimeout(function() {
+      window.open('https://wa.me/917702052181?text=' + encodeURIComponent(msg), '_blank');
+    }, 2000);
+  }
+}
+
+// Override existing register handler
+function handleRegister() {window.location.href="/register.html";
+  var phone = document.getElementById('phone-input').value.trim();
+  if(!phone || phone.length < 10) {
+    alert('దయచేసి valid WhatsApp number enter చేయండి');
+    return;
+  }
+  openPayment(500, 'VettedRx Annual Membership', 'Annual Membership (₹500/year)');
+}
+</script>
+
+<!-- Razorpay SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<!-- Payment Modal Styles -->
+<style>
+.pay-modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:9998;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.pay-modal{background:#fff;border-radius:20px;padding:2rem;max-width:480px;width:90%;animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.pay-modal h3{font-size:20px;font-weight:800;color:#1a1a1a;margin-bottom:.5rem;}
+.pay-modal p{font-size:14px;color:#555;margin-bottom:1.5rem;}
+.pay-plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin-bottom:1.5rem;}
+.pay-plan{border:2px solid #E5E7EB;border-radius:12px;padding:1rem;text-align:center;cursor:pointer;transition:all .2s;}
+.pay-plan:hover,.pay-plan.selected{border-color:#0F6E56;background:#E1F5EE;}
+.pay-plan-name{font-size:12px;font-weight:600;color:#555;margin-bottom:.3rem;}
+.pay-plan-price{font-size:22px;font-weight:800;color:#0F6E56;}
+.pay-plan-desc{font-size:10px;color:#888;margin-top:.2rem;}
+.pay-phone{width:100%;padding:.75rem 1rem;border:1.5px solid #E5E7EB;border-radius:10px;font-size:15px;margin-bottom:1rem;outline:none;}
+.pay-phone:focus{border-color:#0F6E56;}
+.pay-submit{width:100%;background:#0F6E56;color:#fff;border:none;padding:.875rem;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;}
+.pay-submit:hover{background:#0a5a44;}
+.pay-close{position:absolute;top:1rem;right:1rem;background:none;border:none;font-size:20px;cursor:pointer;color:#888;}
+.login-dropdown{position:relative;}
+.login-btn{background:var(--teal);color:#fff;padding:.5rem 1.25rem;border-radius:8px;font-size:14px;font-weight:500;border:none;cursor:pointer;}
+.login-btn:hover{opacity:.9;}
+.login-menu{display:none;position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.12);min-width:180px;z-index:999;}
+.login-menu.open{display:block;}
+.login-menu-item{display:block;padding:.75rem 1rem;font-size:14px;color:#1a1a1a;text-decoration:none;}
+.login-menu-item:hover{background:#e0f7f3;color:#0F6E56;}
+</style>
+
+<!-- Payment Selection Modal -->
+<div id="payModal" style="display:none;" class="pay-modal-overlay" onclick="if(event.target===this)closePayModal()">
+  <div class="pay-modal" style="position:relative;">
+    <button class="pay-close" onclick="closePayModal()">✕</button>
+    <h3>VettedRx లో Join చేయండి</h3>
+    <p>మీకు కావాల్సిన plan select చేయండి:</p>
+    <div class="pay-plan-grid">
+      <div class="pay-plan selected" onclick="selectPlan(this,500,'Annual Membership','VettedRx Annual Membership (₹500/year)')">
+        <div class="pay-plan-name">Membership</div>
+        <div class="pay-plan-price">₹500</div>
+        <div class="pay-plan-desc">per year</div>
+      </div>
+      <div class="pay-plan" onclick="selectPlan(this,500,'Resume Builder','Medical Coding Resume Builder (₹500)')">
+        <div class="pay-plan-name">Resume</div>
+        <div class="pay-plan-price">₹500</div>
+        <div class="pay-plan-desc">one build</div>
+      </div>
+      <div class="pay-plan" onclick="selectPlan(this,2000,'AI Mock Interview','AI Mock Interview Package (₹2,000)')">
+        <div class="pay-plan-name">AI Mock</div>
+        <div class="pay-plan-price">₹2,000</div>
+        <div class="pay-plan-desc">full package</div>
+      </div>
+    </div>
+    <input type="tel" class="pay-phone" id="modalPhone" placeholder="WhatsApp number enter చేయండి" maxlength="10">
+    <button class="pay-submit" onclick="submitPayment()">Payment చేయండి →</button>
+    <div style="text-align:center;font-size:11px;color:#888;margin-top:.75rem;">🔒 Secured by Razorpay · UPI, Cards, Net Banking అన్నీ accept</div>
+  </div>
+</div>
+
+<script>
+var selectedAmount = 500;
+var selectedDesc = 'VettedRx Annual Membership (₹500/year)';
+var selectedName = 'Annual Membership';
+
+function selectPlan(el, amount, name, desc) {
+  document.querySelectorAll('.pay-plan').forEach(function(p){ p.classList.remove('selected'); });
+  el.classList.add('selected');
+  selectedAmount = amount;
+  selectedName = name;
+  selectedDesc = desc;
+}
+
+function openPayModal() {
+  document.getElementById('payModal').style.display = 'flex';
+}
+
+function closePayModal() {
+  document.getElementById('payModal').style.display = 'none';
+}
+
+function submitPayment() {
+  var phone = document.getElementById('modalPhone').value.trim();
+  if(!phone || phone.length < 10) {
+    alert('దయచేసి valid 10-digit WhatsApp number enter చేయండి');
+    return;
+  }
+  closePayModal();
+  openPayment(selectedAmount, selectedDesc, selectedName);
+}
+
+// Override all CTA buttons to open pay modal
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.tier-btn-teal').forEach(function(btn) {
+    btn.onclick = function() { openPayModal(); };
+  });
+  document.querySelectorAll('.nav-cta').forEach(function(btn) {
+    btn.onclick = function(e) { e.preventDefault(); openPayModal(); };
+  });
+  document.querySelectorAll('.btn-primary').forEach(function(btn) {
+    if(btn.tagName === 'BUTTON') btn.onclick = function() { openPayModal(); };
+  });
+});
+</script>
+<script>
+function toggleLoginMenu(){
+  var m=document.getElementById("loginMenu");
+  m.classList.toggle("open");
+}
+document.addEventListener("click",function(e){
+  if(!e.target.closest(".login-dropdown")){
+    var m=document.getElementById("loginMenu");
+    if(m) m.classList.remove("open");
+  }
+});
+</script>
+
+<!-- LATEST JOB OPENINGS — data layer (see feature comment above the
+     #latest-jobs section for the full note). Supabase CDN load is
+     wrapped in try/catch so a blocked/slow network never blanks this
+     section — it just falls back to the sample jobs. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let homeDb = null;
+try {
+  var _sb = supabase;
+  homeDb = _sb.createClient('https://clabbyimqpytnpxdrujn.supabase.co', 'sb_publishable_z1qrXiZ4CMxt3yPb7zlkaQ_dkPM7A-w');
+} catch(e) { console.warn('VettedRx: Supabase unavailable on homepage, using sample jobs.', e); }
+
+function hAgo(h){ return Date.now() - h*3600*1000; }
+
+// LEGAL NOTE: every fallback company name below carries the same
+// "(sample)" suffix + sample:true flag used in jobs.html — never put
+// a real, un-contracted company name on a fabricated listing here.
+const HOME_JOBS_FALLBACK = [
+  {id:101, title:"Medical Coder — CPC", company:"Bangalore RCM Solutions (sample)", type:"CPC", location:"Karnataka", exp:"1–2 yrs", salaryMin:25000, salaryMax:38000, postedAt:hAgo(2), certs:["CPC"], sample:true, desc:"Review outpatient charts and assign accurate CPT/ICD-10 codes to meet a 98% coding accuracy SLA."},
+  {id:102, title:"AR Caller — Denial Management", company:"Chennai Health Partners (sample)", type:"AR Calling", location:"Tamil Nadu", exp:"1–2 yrs", salaryMin:22000, salaryMax:32000, postedAt:hAgo(5), certs:[], sample:true, desc:"Follow up on unpaid claims with US insurance payers and resolve denials on US shift hours."},
+  {id:103, title:"Risk Adjustment Coder — CRC", company:"Pune MedBill Corp (sample)", type:"CRC", location:"Maharashtra", exp:"2–5 yrs", salaryMin:35000, salaryMax:52000, postedAt:hAgo(1), certs:["CRC"], sample:true, desc:"HCC/RAF coding for risk adjustment models, high-accuracy chart review for Medicare Advantage plans."},
+  {id:104, title:"Credentialing Specialist", company:"Hyderabad Coding Services (sample)", type:"Credentialing", location:"Telangana", exp:"2–5 yrs", salaryMin:28000, salaryMax:40000, postedAt:hAgo(9), certs:["CPCS"], sample:true, desc:"Manage provider enrollment with payers per NAMSS standards and maintain CAQH profiles."},
+  {id:105, title:"Medical Biller — CPB", company:"Delhi RCM Group (sample)", type:"Billing", location:"Delhi NCR", exp:"1–2 yrs", salaryMin:24000, salaryMax:34000, postedAt:hAgo(3), certs:["CPB"], sample:true, desc:"End-to-end billing cycle: claim scrubbing, payer submission, and payment posting."},
+  {id:106, title:"Prior Authorization Associate", company:"Vizag HealthOps (sample)", type:"Prior Auth", location:"Andhra Pradesh", exp:"Fresher", salaryMin:18000, salaryMax:24000, postedAt:hAgo(14), certs:[], sample:true, desc:"Initiate and track prior-authorization requests with payers for imaging and procedures."}
+];
+
+const HOME_AVATAR_COLORS = ["#0F6E56","#534AB7","#BA7517","#993C1D","#3B82F6"];
+function hColorFor(name){ let s=0; for(const c of String(name||'')) s+=c.charCodeAt(0); return HOME_AVATAR_COLORS[s%HOME_AVATAR_COLORS.length]; }
+function hInitials(name){ return String(name||'?').trim().split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function pick(j){ for(let i=1;i<arguments.length;i++){ const k=arguments[i]; if(j[k]!==undefined && j[k]!==null && j[k]!=='') return j[k]; } return undefined; }
+function hPostedTs(j){
+  const raw = pick(j,'postedAt','posted_at','created_at');
+  if (raw === undefined) return Date.now();
+  return typeof raw === 'number' ? raw : new Date(raw).getTime();
+}
+function hRelTime(ts){
+  const hrs = Math.round((Date.now()-ts)/3600000);
+  if (hrs < 1) return 'Just now';
+  if (hrs < 24) return hrs+'h ago';
+  return Math.round(hrs/24)+'d ago';
+}
+function hFmtSalary(n){ if(n===undefined||n===null) return null; return '₹'+(Number(n)/1000).toFixed(0)+'k'; }
+
+let homeJobsAll = [];
+let homeJobsUsingSample = false;
+let homeActiveCat = 'All';
+const HOME_SAVED_KEY = 'vettedrx_saved_jobs';
+function getSavedJobs(){ try{ return JSON.parse(localStorage.getItem(HOME_SAVED_KEY)||'[]'); }catch(e){ return []; } }
+function toggleSaveHome(id){
+  let saved = getSavedJobs();
+  const idStr = String(id);
+  saved = saved.includes(idStr) ? saved.filter(x=>x!==idStr) : saved.concat([idStr]);
+  try { localStorage.setItem(HOME_SAVED_KEY, JSON.stringify(saved)); } catch(e) {}
+  renderHomeJobs();
+}
+
+async function loadHomeJobs(){
+  const grid = document.getElementById('homeJobsGrid');
+  if (!grid) return;
+  grid.innerHTML = Array.from({length:6}).map(()=>'<div class="job-skeleton"></div>').join('');
+  try {
+    if (!homeDb) throw new Error('no-db');
+    const { data, error } = await homeDb.from('jobs').select('*').eq('status','live').order('created_at',{ascending:false}).limit(18);
+    if (error || !data || data.length===0) throw new Error('fallback');
+    homeJobsAll = data;
+    homeJobsUsingSample = false;
+  } catch(e) {
+    homeJobsAll = HOME_JOBS_FALLBACK;
+    homeJobsUsingSample = true;
+  }
+  const tagText = document.getElementById('jobsLiveTagText');
+  if (tagText) {
+    tagText.innerHTML = homeJobsUsingSample
+      ? 'Sample preview — live postings update daily'
+      : '<b>'+homeJobsAll.length+'</b> live openings right now';
+  }
+  buildHomeCatPills();
+  renderHomeJobs();
+}
+
+function buildHomeCatPills(){
+  const el = document.getElementById('jobCatPills');
+  if (!el) return;
+  const cats = [...new Set(homeJobsAll.map(j=>pick(j,'type','job_type')).filter(Boolean))];
+  const list = ['All'].concat(cats.slice(0,6));
+  el.innerHTML = list.map(c=>'<button type="button" class="cat-pill '+(c===homeActiveCat?'active':'')+'" onclick="selectHomeCat(\''+String(c).replace(/'/g,"\\'")+'\')">'+c+'</button>').join('');
+}
+function selectHomeCat(c){
+  homeActiveCat = c;
+  buildHomeCatPills();
+  renderHomeJobs();
+}
+
+function renderHomeJobs(){
+  const grid = document.getElementById('homeJobsGrid');
+  if (!grid) return;
+  let list = homeJobsAll;
+  if (homeActiveCat !== 'All') list = list.filter(j => pick(j,'type','job_type') === homeActiveCat);
+  list = list.slice(0,6);
+  if (list.length===0){
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:2.5rem;color:var(--text3);">No openings in this category right now — <a href="/jobs.html" style="color:var(--teal);font-weight:600;">browse all jobs →</a></div>';
+    return;
+  }
+  const saved = getSavedJobs();
+  grid.innerHTML = list.map(j => homeJobCard(j, saved)).join('');
+}
+
+function homeJobCard(j, saved){
+  const id = pick(j,'id');
+  const title = pick(j,'title') || 'Healthcare RCM Role';
+  const company = pick(j,'company','company_name') || 'A VettedRx hiring partner';
+  const type = pick(j,'type','job_type');
+  const location = pick(j,'location','city','state');
+  const exp = pick(j,'exp','experience');
+  const salMin = pick(j,'salaryMin','salary_min');
+  const salMax = pick(j,'salaryMax','salary_max');
+  const certs = pick(j,'certs','certifications') || [];
+  const isSample = !!j.sample;
+  const isFeatured = !isSample && !!j.featured;
+  const postedTs = hPostedTs(j);
+  const isNew = !isSample && (Date.now()-postedTs) < (24*3600*1000);
+  const isSaved = saved.includes(String(id));
+
+  const badges = [];
+  if (isSample) badges.push('<span class="hjob-badge sample">🔎 Sample</span>');
+  if (isFeatured) badges.push('<span class="hjob-badge featured">⭐ Featured</span>');
+  if (isNew) badges.push('<span class="hjob-badge new">🆕 New</span>');
+  if (type) badges.push('<span class="hjob-badge">'+type+'</span>');
+  if (location) badges.push('<span class="hjob-badge">📍 '+location+'</span>');
+  if (Array.isArray(certs)) certs.slice(0,2).forEach(c => badges.push('<span class="hjob-badge cert">'+c+'</span>'));
+
+  const salaryLine = (salMin && salMax) ? (hFmtSalary(salMin)+'–'+hFmtSalary(salMax)+' <span>/ month</span>') : '<span style="color:var(--text3);font-size:12px;">Salary on request</span>';
+
+  return '<div class="hjob-card" onclick="openJobPreview(\''+id+'\')">'
+    + '<div class="hjob-top">'
+    +   '<div class="hjob-avatar" style="background:'+hColorFor(company)+'">'+hInitials(company)+'</div>'
+    +   '<div style="flex:1;min-width:0;">'
+    +     '<div class="hjob-title">'+title+'</div>'
+    +     '<div class="hjob-company">'+company+(exp ? ' · '+exp : '')+'</div>'
+    +   '</div>'
+    +   '<button class="hjob-save '+(isSaved?'saved':'')+'" onclick="event.stopPropagation();toggleSaveHome(\''+id+'\')" aria-label="Save job">'+(isSaved?'♥':'♡')+'</button>'
+    + '</div>'
+    + '<div class="hjob-badges">'+badges.join('')+'</div>'
+    + '<div class="hjob-salary">'+salaryLine+'</div>'
+    + '<div class="hjob-foot">'
+    +   '<span>Posted '+hRelTime(postedTs)+'</span>'
+    +   '<button class="hjob-view" onclick="event.stopPropagation();openJobPreview(\''+id+'\')">View →</button>'
+    + '</div>'
+    + '</div>';
+}
+
+function openJobPreview(id){
+  const j = homeJobsAll.find(x => String(pick(x,'id')) === String(id));
+  if (!j) return;
+  const title = pick(j,'title') || 'Healthcare RCM Role';
+  const company = pick(j,'company','company_name') || 'A VettedRx hiring partner';
+  const type = pick(j,'type','job_type');
+  const location = pick(j,'location','city','state');
+  const exp = pick(j,'exp','experience');
+  const mode = pick(j,'mode','work_mode');
+  const salMin = pick(j,'salaryMin','salary_min');
+  const salMax = pick(j,'salaryMax','salary_max');
+  const desc = pick(j,'desc','description') || 'Full job description is available on the job board.';
+  const certs = pick(j,'certs','certifications') || [];
+  const isSample = !!j.sample;
+
+  const body = document.getElementById('jobModalBody');
+  if (!body) return;
+  body.innerHTML =
+    '<div style="display:flex;gap:.875rem;align-items:flex-start;margin-bottom:1rem;">'
+    + '<div class="hjob-avatar" style="width:52px;height:52px;font-size:18px;background:'+hColorFor(company)+'">'+hInitials(company)+'</div>'
+    + '<div><div style="font-size:19px;font-weight:800;color:var(--text);line-height:1.3;">'+title+'</div>'
+    + '<div style="font-size:13.5px;color:var(--text3);margin-top:2px;">'+company+'</div></div>'
+    + '</div>'
+    + '<div class="hjob-badges" style="margin-bottom:1rem;">'
+    +   (isSample?'<span class="hjob-badge sample">🔎 Sample preview</span>':'')
+    +   (type?'<span class="hjob-badge">'+type+'</span>':'')
+    +   (location?'<span class="hjob-badge">📍 '+location+'</span>':'')
+    +   (mode?'<span class="hjob-badge">'+mode+'</span>':'')
+    +   (exp?'<span class="hjob-badge">'+exp+'</span>':'')
+    +   (Array.isArray(certs)?certs.map(c=>'<span class="hjob-badge cert">'+c+'</span>').join(''):'')
+    + '</div>'
+    + ((salMin&&salMax) ? '<div class="hjob-salary" style="font-size:20px;margin-bottom:1rem;">'+hFmtSalary(salMin)+'–'+hFmtSalary(salMax)+' <span>/ month</span></div>' : '')
+    + '<p style="font-size:13.5px;color:var(--text2);line-height:1.7;margin-bottom:1.5rem;">'+desc+'</p>'
+    + '<a href="/jobs.html" class="btn-primary" style="display:block;text-align:center;text-decoration:none;margin-bottom:.625rem;">Apply on Job Board →</a>'
+    + '<button class="btn-secondary" style="width:100%;" onclick="closeJobPreview();openPayModal();">🔓 Join VettedRx — apply in one tap, ₹500/yr</button>';
+
+  const overlay = document.getElementById('jobPreviewOverlay');
+  if (overlay) overlay.classList.add('open');
+}
+function closeJobPreview(){
+  const overlay = document.getElementById('jobPreviewOverlay');
+  if (overlay) overlay.classList.remove('open');
+}
+
+loadHomeJobs();
+</script>
+</body>
+</html>

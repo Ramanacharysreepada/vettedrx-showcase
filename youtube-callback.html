@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VettedRx YouTube Auth</title>
+</head>
+<body>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (code) {
+        fetch('https://vettedrx.online/api/youtube-token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                localStorage.setItem('yt_access_token', data.tokens.access_token);
+                localStorage.setItem('yt_refresh_token', data.tokens.refresh_token);
+                document.body.innerHTML = '<h2 style="color:green;text-align:center;margin-top:100px">✅ YouTube Connected Successfully! You can close this tab.</h2>';
+            }
+        })
+        .catch(err => {
+            document.body.innerHTML = '<h2 style="color:red;text-align:center;margin-top:100px">❌ Error: ' + err.message + '</h2>';
+        });
+    }
+</script>
+</body>
+</html>
